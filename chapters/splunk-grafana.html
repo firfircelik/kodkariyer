@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Analizi ve İzleme - Zero to Pro</title>
+  <meta name="description" content="Splunk SPL sorguları, Grafana dashboard oluşturma ve log analizi teknikleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Log Analizi ve İzleme (Splunk & Grafana)</h1>
+    <p class="intro">
+      Samanlıkta iğne aramaya "Log Analizi" denir. Günde terabaytlarca veri üreten sistemlerde bir hatayı bulmak için
+      Notepad yetmez. Veriyi anlamlı bilgiye dönüştürmek için Splunk ve Grafana gibi araçlar kullanırız.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Bir log dosyasını açıp "Error" kelimesini aratabilir.</li>
+        <li><strong>Mid:</strong> Splunk SPL ile sorgu yazar, Grafana'da basit grafikler çizer.</li>
+        <li><strong>Pro:</strong> Regex ile veri ayıklar (Field Extraction), karmaşık alarmlar kurar, performans
+          optimizasyonu yapar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Log vs Metrik</h3>
+    <ul>
+      <li><strong>Log (Günlük):</strong> Olayın hikayesidir. Metin tabanlıdır. (Örn: "2023-10-01 12:00:00 - User Ali
+        failed to login"). Splunk, ELK bu işi yapar.</li>
+      <li><strong>Metrik (Ölçüm):</strong> Sayısal veridir. (Örn: CPU %80, RAM 4GB). Grafana, Prometheus bu işi yapar.
+      </li>
+    </ul>
+
+    <h3>Splunk Mimarisi</h3>
+    <ul>
+      <li><strong>Forwarder:</strong> Ajan. Sunucudaki logu toplar ve gönderir.</li>
+      <li><strong>Indexer:</strong> Depo. Logları saklar ve indeksler.</li>
+      <li><strong>Search Head:</strong> Arayüz. Kullanıcının sorgu yazdığı yerdir.</li>
+    </ul>
+
+    <h4>Splunk Architecture</h4>
+    <pre class="mermaid">
+graph LR
+    A[Server/App] --> B[Forwarder]
+    B --> C[Indexer]
+    C --> D[Search Head]
+    D --> E[User]
+    C --> F[Storage]
+    </pre>
+
+    <h4>Common SPL Searches</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Use Case</th>
+            <th>SPL Query</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>En çok hata veren sunucu</td>
+            <td><code>index=* error | top host</code></td>
+          </tr>
+          <tr>
+            <td>Son 1 saat 404 sayısı</td>
+            <td><code>index=web status=404 | stats count</code></td>
+          </tr>
+          <tr>
+            <td>Başarısız loginler</td>
+            <td><code>index=security action=failure | stats count by user</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Splunk SPL (Search Processing Language)</h3>
+    <p>SQL'e benzer ama pipe (<code>|</code>) mantığıyla çalışır.</p>
+    <pre><code class="language-bash">index=web_logs status=500 
+| stats count by host 
+| sort - count</code></pre>
+    <p><strong>Açıklama:</strong> <code>web_logs</code> indeksindeki <code>500</code> hatalarını bul, sunucu bazında say
+      (<code>stats</code>), çoktan aza sırala (<code>sort</code>).</p>
+
+    <h3>Grafana Dashboard</h3>
+    <p>Veriyi görselleştirmek içindir. Bir "Data Source" (Veri Kaynağı) bağlarsınız (örn: InfluxDB, Prometheus) ve sorgu
+      sonucunu grafiğe dökersiniz.</p>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Saldırı Altında mıyız?"</h3>
+      <p><strong>Durum:</strong> Bir IP adresinden dakikada 1000 başarısız giriş denemesi var.</p>
+      <p><strong>Sorgu:</strong></p>
+      <pre><code class="language-bash">index=security action=failure 
+| stats count by src_ip 
+| where count > 100</code></pre>
+      <p><strong>Çözüm:</strong> IP adresini Firewall'dan engelleyin.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Siparişler Düştü"</h3>
+      <p><strong>Durum:</strong> Grafana'daki "Anlık Sipariş" grafiği aniden sıfıra indi.</p>
+      <p><strong>Analiz:</strong> Uygulama sunucusu veya veritabanı bağlantısı kopmuş olabilir. Hemen ilgili servisin
+        loglarına bakın.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Sorgu Çok Yavaş:</strong> <code>index=*</code> yapmayın! Zaman aralığını daraltın.</li>
+      <li><strong>Veri Gelmiyor:</strong> Forwarder çalışıyor mu? Firewall portu (9997) açık mı?</li>
+      <li><strong>Yanlış Alarm (False Positive):</strong> Alarm eşiğini (Threshold) iyi ayarlayın. Her CPU %90 olduğunda
+        mail atarsa kimse o mailleri okumaz.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> "Dedup" komutu hayat kurtarır. Aynı hatadan 1 milyon tane görmemek için
+        <code>| dedup message</code> kullanın.
+      </p>
+      <p><strong>Pro-Tip 2:</strong> Loglara "Correlation ID" ekletin. Bir isteğin tüm yolculuğunu (Web > App > DB) tek
+        bir ID ile takip edebilirsiniz.</p>
+      <p><strong>Pro-Tip 3:</strong> Görselleştirin. 100 satır log okumaktansa, kırmızıya dönen bir grafik görmek sorunu
+        daha hızlı anlatır.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Splunk ücretsiz versiyonunu veya online demosunu bulun.</li>
+      <li>Son 15 dakikadaki en çok hata veren 5 sunucuyu bulan bir sorgu yazın (<code>top limit=5 host</code>).</li>
+      <li>Grafana'da "Single Stat" paneli ne işe yarar araştırın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Splunk ve ELK (Elasticsearch) farkı nedir?</summary>
+      <p>Splunk ücretli, güçlü ve kurumsaldır. ELK (Elasticsearch, Logstash, Kibana) açık kaynaklıdır (ücretsiz başlar
+        ama yönetimi zordur).</p>
+    </details>
+    <details>
+      <summary>Log Retention (Saklama Süresi) neden önemlidir?</summary>
+      <p>Yasal zorunluluklar (KVKK/GDPR) ve disk maliyeti dengesi için. Genelde "Hot" (Hızlı), "Warm" ve "Cold" (Arşiv)
+        katmanları kullanılır.</p>
+    </details>
+    <details>
+      <summary>Regex (Regular Expression) nedir?</summary>
+      <p>Metin içinden belirli kalıpları (örn: Email, IP adresi) bulmaya yarayan desen dilidir. Log parsing için
+        şarttır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Domain ve Kimlik Yönetimi - Zero to Pro</title>
+  <meta name="description" content="Active Directory, GPO, DNS, Kerberos ve kimlik doğrulama protokolleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Domain ve Kimlik Yönetimi</h1>
+    <p class="intro">
+      Kurumsal bir ağda "Kimsin?" (Authentication) ve "Neye yetkin var?" (Authorization) sorularının cevabını Domain
+      Controller verir. Active Directory (AD), şirketin dijital nüfus müdürlüğüdür.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Kullanıcı adı ve şifre ile bilgisayarı açmayı bilir.</li>
+        <li><strong>Mid:</strong> Active Directory'de kullanıcı açar, şifre sıfırlar, gruba ekler. GPO mantığını bilir.
+        </li>
+        <li><strong>Pro:</strong> Kerberos biletlerini analiz eder, LDAP sorguları yazar, Azure AD (Entra ID)
+          senkronizasyonunu yönetir.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Active Directory (AD)</h3>
+    <p>Microsoft'un kimlik yönetim servisidir. Kullanıcılar, bilgisayarlar, yazıcılar burada birer "Obje" olarak
+      saklanır.</p>
+
+    <h3>Domain Controller (DC)</h3>
+    <p>AD veritabanını barındıran sunucudur. Giriş yaparken bu sunucuya sorulur.</p>
+
+    <h3>Group Policy (GPO)</h3>
+    <p>Binlerce bilgisayarı tek merkezden yönetmeyi sağlar. Örn: "Herkesin masaüstü arka planı şirket logosu olsun" veya
+      "USB girişleri kapansın".</p>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Protokoller</h3>
+    <ul>
+      <li><strong>Kerberos:</strong> Modern ve güvenli. "Bilet" (Ticket) mantığıyla çalışır. Şifrenizi ağda göndermez.
+      </li>
+      <li><strong>NTLM:</strong> Eski. Challenge/Response mantığıyla çalışır. Mecbur kalmadıkça kullanılmaz.</li>
+      <li><strong>LDAP (Lightweight Directory Access Protocol):</strong> AD veritabanında arama yapma dilidir. (Telefon
+        rehberinde isim aramak gibi).</li>
+    </ul>
+
+    <h3>DNS Kayıtları</h3>
+    <p>AD, DNS olmadan çalışamaz.</p>
+    <ul>
+      <li><strong>A Record:</strong> İsim -> IP (server.domain.com -> 192.168.1.5)</li>
+      <li><strong>CNAME:</strong> Takma İsim (www.google.com -> google.com)</li>
+      <li><strong>MX:</strong> Mail Sunucusu (Mail nereye gidecek?)</li>
+      <li><strong>SRV:</strong> Servis Kaydı (Domain Controller nerede?)</li>
+    </ul>
+
+    <h4>Active Directory Hierarchy</h4>
+    <pre class="mermaid">
+graph TD
+    A[Forest] --> B[Domain: company.com]
+    B --> C[OU: Departments]
+    C --> D[OU: IT]
+    C --> E[OU: HR]
+    D --> F[User: john@company.com]
+    D --> G[Computer: PC001]
+    </pre>
+
+    <h2>💻 GPO Quick Reference</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <h4 style="margin: 0 0 15px 0; color: #4ec9b0;">Yaygın GPO Ayarları</h4>
+      <select id="gpoCategory" onchange="showGPO()"
+        style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; margin-bottom: 15px;">
+        <option value="">Kategori seçin...</option>
+        <option value="1">Security - Şifre Politikası</option>
+        <option value="2">Desktop - Wallpaper</option>
+        <option value="3">USB - Port Kısıtlaması</option>
+        <option value="4">Software - Uygulama Yükleme</option>
+      </select>
+      <div id="gpoInfo"
+        style="background: #252526; padding: 15px; border-radius: 4px; min-height: 100px; color: #d4d4d4; font-size: 13px; line-height: 1.6;">
+      </div>
+    </div>
+
+    <script>
+      function showGPO() {
+        const category = document.getElementById('gpoCategory').value;
+        const info = document.getElementById('gpoInfo');
+
+        const gpoData = {
+          1: `<strong>📋 Password Policy</strong><br><br>
+<strong>Yol:</strong> Computer Config → Policies → Windows Settings → Security Settings → Account Policies → Password Policy<br><br>
+<strong>Ayarlar:</strong><br>
+• Minimum password length: 8-12 karakter<br>
+• Password complexity: Enabled (büyük/küçük/sayı/özel karakter)<br>
+• Maximum password age: 90 gün<br>
+• Password history: Son 24 şifreyi hatırla`,
+
+          2: `<strong>🖼️ Desktop Wallpaper</strong><br><br>
+<strong>Yol:</strong> User Config → Policies → Admin Templates → Desktop → Desktop → Desktop Wallpaper<br><br>
+<strong>Ayarlar:</strong><br>
+•Wallpaper Name: \\\\server\\share\\logo.jpg<br>
+• Wallpaper Style: Fill (ekranı doldur)<br>
+<strong>Not:</strong> Kullanıcı değiştiremez`,
+
+          3: `<strong>🔒 USB Storage Restriction</strong><br><br>
+<strong>Yol:</strong> Computer Config → Admin Templates → System → Removable Storage Access<br><br>
+<strong>Ayarlar:</strong><br>
+• Removable Disks: Deny write access<br>
+• All Removable Storage: Deny all access (tam kapat)<br>
+<strong>Etki:</strong> USB bellekler çalışmaz`,
+
+          4: `<strong>📦 Software Installation</strong><br><br>
+<strong>Yol:</strong> Computer Config → Policies → Software Settings → Software Installation<br><br>
+<strong>Adımlar:</strong><br>
+1. MSI dosyasını network share'e koy<br>
+2. New → Package → MSI seç<br>
+3. Assigned (otomatik yükle) veya Published (kullanıcı isterse)<br>
+<strong>Sonuç:</strong> Bilgisayar açıldığında uygulama yüklenir`
+        };
+
+        info.innerHTML = gpoData[category] || '<span style="color: #888;">Bir kategori seçin...</span>';
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Hesabım Kilitlendi"</h3>
+      <p><strong>Durum:</strong> Kullanıcı şifresini doğru girmesine rağmen "Account Locked" hatası alıyor.</p>
+      <p><strong>Analiz:</strong> Telefondaki eski şifreyle kalmış bir mail uygulaması veya arka planda çalışan bir
+        servis sürekli yanlış şifre deniyor olabilir.</p>
+      <p><strong>Çözüm:</strong> AD loglarından (Event ID 4740) kilitleyen kaynağı (Caller Computer Name) bulun.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "GPO Uygulanmadı"</h3>
+      <p><strong>Durum:</strong> Arka plan değişmesi gerekiyordu ama değişmedi.</p>
+      <p><strong>Analiz:</strong> Bilgisayar doğru OU'da (Organizational Unit) mı? GPO o OU'ya linklenmiş mi?</p>
+      <p><strong>Çözüm:</strong> Komut satırında <code>gpresult /r</code> çalıştırarak hangi politikaların uygulandığını
+        görün.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>gpupdate /force:</strong> Politikaları zorla güncelle.</li>
+      <li><strong>whoami /groups:</strong> Hangi gruplara üye olduğunu gör.</li>
+      <li><strong>nltest /dsgetdc:domain.com:</strong> Hangi Domain Controller'a bağlısın? İletişim var mı?</li>
+      <li><strong>Replication:</strong> Bir DC'de yaptığınız değişiklik diğerine gitmemiş olabilir.
+        (<code>repadmin /showrepl</code>).</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Asla "Domain Admin" hesabıyla günlük işlerinizi yapmayın. Virüs bulaşırsa tüm
+        şirketi ele geçirir.</p>
+      <p><strong>Pro-Tip 2:</strong> Bir kullanıcıyı sildiğinizde geri getirmek zordur (Recycle Bin açık değilse). Önce
+        "Disable" yapın, 30 gün sonra silin.</p>
+      <p><strong>Pro-Tip 3:</strong> "AGDLP" stratejisini öğrenin. (Account -> Global Group -> Domain Local Group ->
+        Permission). Yetkilendirme karmaşasını önler.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Kendi bilgisayarınızda <code>gpresult /h rapor.html</code> komutunu çalıştırın ve oluşan HTML raporunu
+        inceleyin.</li>
+      <li><code>nslookup -type=SRV _ldap._tcp.dc._msdcs.DOMAINADI</code> komutuyla (kendi domaininiz varsa) DC'leri
+        bulun.</li>
+      <li>Active Directory Users and Computers (ADUC) arayüzünün ekran görüntülerine bakarak bir kullanıcının
+        özelliklerini inceleyin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>FSMO Rolleri nelerdir?</summary>
+      <p>5 temel rol vardır (Schema Master, Domain Naming Master, PDC Emulator, RID Master, Infrastructure Master). Her
+        biri özel bir görev yapar.</p>
+    </details>
+    <details>
+      <summary>Forest ve Tree farkı nedir?</summary>
+      <p>Tree, aynı kök isme sahip domainler topluluğudur (abc.com, x.abc.com). Forest ise birden fazla Tree'nin
+        birleşimidir.</p>
+    </details>
+    <details>
+      <summary>SYSVOL klasörü nedir?</summary>
+      <p>Tüm DC'lerde ortak olan, GPO dosyalarının ve scriptlerin saklandığı paylaşımdır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kriz Yönetimi ve Bridge - Zero to Pro</title>
+  <meta name="description"
+    content="Major Incident Management (MIM), kriz anında iletişim, Bridge yönetimi ve roller." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Kriz Yönetimi ve Bridge (MIM)</h1>
+    <p class="intro">
+      "Bridge" (Köprü), büyük bir kriz anında (Major Incident) tüm teknik ekiplerin ve yöneticilerin toplandığı acil
+      durum konferans hattıdır. Burası savaş odasıdır (War Room). Hata yapma lüksünün olmadığı, stresin tavan yaptığı
+      yerdir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Bridge'e katılır, sadece dinler (Mute'da bekler).</li>
+        <li><strong>Mid:</strong> Kendi alanıyla ilgili net ve kısa durum raporu verir. Scribe (Yazman) görevi alır.
+        </li>
+        <li><strong>Pro:</strong> Incident Commander (IC) olarak krizi yönetir, ekipleri koordine eder, yöneticileri
+          sakinleştirir.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Roller</h3>
+    <ul>
+      <li><strong>Incident Commander (IC):</strong> Krizin patronudur. Kimin ne yapacağına o karar verir. Teknik iş
+        yapmaz, yönetir.</li>
+      <li><strong>Tech Lead / SME (Subject Matter Expert):</strong> Sorunu çözen teknik uzmanlardır (DBA, Networkçü,
+        Yazılımcı).</li>
+      <li><strong>Scribe (Yazman):</strong> Her şeyi not alır. "Saat 14:05 - Ahmet sunucuyu restart etti." (Post-mortem
+        için altındır).</li>
+      <li><strong>Communications Lead (Comms):</strong> Müşterilere ve üst yönetime düzenli mail atar. Teknik ekibi
+        rahatsız etmelerini engeller.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Bridge Adabı (Etiquette)</h3>
+    <ul>
+      <li><strong>Net Olun:</strong> "Sanırım düzeldi" değil, "Loglarda hata kesildi, test ediyorum" deyin.</li>
+      <li><strong>Sessizlik:</strong> Konuşmuyorsanız Mute'da kalın. Arkadan gelen köpek sesi veya klavye tıkırtısı
+        dikkati dağıtır.</li>
+      <li><strong>Suçlama Yok (No Blame):</strong> "Kim bozdu?" değil, "Nasıl düzeltiriz?" diye sorun. Hesaplaşma
+        krizden sonra yapılır.</li>
+    </ul>
+
+    <h3>Zaman Çizelgesi (Timeline)</h3>
+    <ul>
+      <li><strong>T0:</strong> Kriz başladı. Bridge açıldı.</li>
+      <li><strong>T+10dk:</strong> İlk durum değerlendirmesi. Etki nedir?</li>
+      <li><strong>T+30dk:</strong> Yönetici bilgilendirmesi. Tahmini çözüm süresi (ETR) var mı?</li>
+      <li><strong>T+Saat başı:</strong> Müşteri bilgilendirmesi.</li>
+    </ul>
+
+    <h4>Bridge Call Roles</h4>
+    <pre class="mermaid">
+graph TD
+    A[Incident Commander] --> B[Tech Lead 1]
+    A --> C[Tech Lead 2]
+    A --> D[Scribe]
+    A --> E[Comms Lead]
+    B --> F[Solves Problem]
+    C --> F
+    D --> G[Documents Timeline]
+    E --> H[Updates Stakeholders]
+    </pre>
+
+    <h2>💻 Incident Timer</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div id="incidentClock" style="font-size: 48px; font-weight: 700; color: #f48771; font-family: monospace;">
+          00:00:00</div>
+        <div style="color: #aaa; margin-top: 10px;">Incident Duration</div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+        <button onclick="startIncident()"
+          style="background: #f48771; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🚨 Start Bridge
+        </button>
+        <button onclick="stopIncident()"
+          style="background: #4ec9b0; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          ✅ Resolve
+        </button>
+        <button onclick="resetIncident()"
+          style="background: #6c757d; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🔄 Reset
+        </button>
+      </div>
+      <div id="milestones"
+        style="background: #252526; padding: 15px; border-radius: 4px; font-size: 13px; color: #d4d4d4;"></div>
+    </div>
+
+    <script>
+      let incidentStart = null;
+      let incidentInterval = null;
+
+      function formatTime(seconds) {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function startIncident() {
+        if (incidentStart) return;
+        incidentStart = Date.now();
+        incidentInterval = setInterval(updateClock, 1000);
+        document.getElementById('milestones').innerHTML = '<strong>📋 Key Milestones:</strong><br>T0: Bridge started';
+        updateClock();
+      }
+
+      function updateClock() {
+        if (!incidentStart) return;
+        const elapsed = Math.floor((Date.now() - incidentStart) / 1000);
+        document.getElementById('incidentClock').textContent = formatTime(elapsed);
+
+        const milestones = document.getElementById('milestones');
+        let html = '<strong>📋 Key Milestones:</strong><br>T0: Bridge started<br>';
+
+        if (elapsed >= 600) html += 'T+10min: ⚠️ First status update due<br>';
+        if (elapsed >= 1800) html += 'T+30min: ⚠️ Management notification due<br>';
+        if (elapsed >= 3600) html += 'T+1hr: ⚠️ Customer update due<br>';
+
+        milestones.innerHTML = html;
+      }
+
+      function stopIncident() {
+        if (incidentInterval) {
+          clearInterval(incidentInterval);
+          incidentInterval = null;
+          const elapsed = Math.floor((Date.now() - incidentStart) / 1000);
+          document.getElementById('milestones').innerHTML += `<br><strong style="color: #4ec9b0;">✅ Incident Resolved at ${formatTime(elapsed)}</strong>`;
+        }
+      }
+
+      function resetIncident() {
+        if (incidentInterval) clearInterval(incidentInterval);
+        incidentStart = null;
+        incidentInterval = null;
+        document.getElementById('incidentClock').textContent = '00:00:00';
+        document.getElementById('milestones').innerHTML = '';
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Veritabanı Silindi"</h3>
+      <p><strong>Durum:</strong> Yanlışlıkla Production veritabanı uçtu.</p>
+      <p><strong>IC:</strong> "DBA ekibi, yedekten dönmek ne kadar sürer? Network ekibi, veri transferi için bant
+        genişliğini açın. Comms, müşterilere 'Bakım çalışması' deyin."</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Çok Fazla Ses Var"</h3>
+      <p><strong>Durum:</strong> Herkes aynı anda konuşuyor, kaos var.</p>
+      <p><strong>IC Müdahalesi:</strong> "Lütfen herkes sussun! Sadece Network ekibinden Ali konuşsun. Diğerleri Mute'a
+        geçsin."</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Lidersizlik:</strong> Bridge'de bir IC yoksa kaos olur. İlk giren kıdemli kişi "Ben IC'yim" demelidir.
+      </li>
+      <li><strong>Yanlış Bilgi:</strong> Tahmin yürütmeyin. Bilmiyorsanız "Bilmiyorum, 5 dakika içinde öğrenip
+        döneceğim" deyin. Yanlış bilgi vermek, "Bilmiyorum" demekten daha kötüdür.</li>
+      <li><strong>Yönetici Baskısı:</strong> "Ne zaman düzelecek?" diye sürekli soran yöneticiye, "Ekip çalışıyor, 30
+        dakika sonra size özel bilgi vereceğim, lütfen hattı meşgul etmeyin" diyebilmelisiniz.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Kriz anında duygularınızı kapıda bırakın. Panik bulaşıcıdır, sakinlik de öyle.</p>
+      <p><strong>Pro-Tip 2:</strong> "Canary Release" veya "Rollback" gibi terimleri bilin. Kriz anında sözlük
+        bakamazsınız.</p>
+      <p><strong>Pro-Tip 3:</strong> Kriz bittikten sonra ekibe teşekkür edin. Stresli bir 4 saatten sonra bir "Elinize
+        sağlık" çok şey değiştirir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Arkadaşlarınızla bir kriz simülasyonu yapın. Biri IC olsun, diğerleri teknik ekip.</li>
+      <li>Bir kriz anında üst yönetime atılacak "Durum Güncellemesi" maili taslağı hazırlayın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>ETR (Estimated Time to Repair) nedir?</summary>
+      <p>Tahmini tamir süresidir. Kesin değildir ama iş planlaması için gereklidir.</p>
+    </details>
+    <details>
+      <summary>Sev1 krizinde önceliğiniz nedir?</summary>
+      <p>Hizmeti geri getirmek (Restore Service). Kök neden analizi (RCA) sonra yapılır.</p>
+    </details>
+    <details>
+      <summary>Sinirli bir paydaşı (Stakeholder) nasıl yönetirsiniz?</summary>
+      <p>Onu dinlediğimi hissettiririm, düzenli bilgi veririm ve çözüm odaklı olduğumuzu gösteririm. Asla savunmaya
+        geçmem.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

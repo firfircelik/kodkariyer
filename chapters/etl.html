@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETL ve Veri Ambarı - Zero to Pro</title>
+  <meta name="description" content="ETL süreçleri, SSIS, Data Warehouse ve veri taşıma stratejileri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>ETL ve Veri Ambarı</h1>
+    <p class="intro">
+      Veri, ham petrol gibidir; işlenmeden bir işe yaramaz. ETL (Extract, Transform, Load), veriyi kaynağından alıp,
+      temizleyip, raporlanabilir hale getirme sürecidir. Şirketlerin "Dün ne kadar sattık?" sorusunun cevabı ETL
+      süreçlerinde gizlidir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Excel'den veriyi kopyalayıp veritabanına yapıştırır.</li>
+        <li><strong>Mid:</strong> SSIS paketleri yazar, zamanlanmış görevler (Jobs) kurar.</li>
+        <li><strong>Pro:</strong> Data Warehouse mimarisi tasarlar, Büyük Veri (Big Data) boru hatları kurar, Real-time
+          streaming yapar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>ETL Süreci</h3>
+    <ul>
+      <li><strong>Extract (Çıkar):</strong> Veriyi kaynağından (SQL, API, CSV, Excel) okuma.</li>
+      <li><strong>Transform (Dönüştür):</strong> Veriyi temizleme, formatlama, hesaplama. (Örn: "2023/10/01" tarihini
+        "01-10-2023" yap, boş alanlara "Bilinmiyor" yaz).</li>
+      <li><strong>Load (Yükle):</strong> Veriyi hedef sisteme (Data Warehouse) yazma.</li>
+    </ul>
+
+    <h3>OLTP vs OLAP</h3>
+    <ul>
+      <li><strong>OLTP (Online Transaction Processing):</strong> Günlük operasyon. Hızlı yazma odaklıdır. (Örn:
+        Bankamatik işlemi).</li>
+      <li><strong>OLAP (Online Analytical Processing):</strong> Raporlama ve analiz. Hızlı okuma odaklıdır. (Örn: Yıllık
+        satış raporu).</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>SSIS (SQL Server Integration Services)</h3>
+    <p>Microsoft'un ETL aracıdır. Sürükle-bırak mantığıyla çalışır. "Data Flow Task" en çok kullanılan bileşendir.</p>
+
+    <h3>Staging Area (Geçici Bölge)</h3>
+    <p>Veriyi doğrudan canlı sistemden rapora çekmeyiz. Önce "Staging" denilen geçici bir veritabanına ham haliyle
+      atarız. Dönüşüm işlemlerini burada yaparız. Bu sayede canlı sistemi yormayız.</p>
+
+    <h3>Slowly Changing Dimensions (SCD)</h3>
+    <p>Veri değiştiğinde ne yapacağız?</p>
+    <ul>
+      <li><strong>Type 1:</strong> Üzerine yaz. (Eski veriyi kaybet).</li>
+      <li><strong>Type 2:</strong> Yeni satır ekle. (Tarihçeyi sakla). En yaygın yöntemdir.</li>
+    </ul>
+
+    <h4>ETL Process Flow</h4>
+    <pre class="mermaid">
+graph LR
+    A[Source Systems] --> B[Extract]
+    B --> C[Staging Area]
+    C --> D[Transform]
+    D --> E[Data Quality Check]
+    E --> F[Load]
+    F --> G[Data Warehouse]
+    G --> H[Reports & BI]
+    </pre>
+
+    <h4>Schema Comparison</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Structure</th>
+            <th>Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Star Schema</strong></td>
+            <td>1 Fact + Boyutlar (denormalized)</td>
+            <td>Basit, hızlı sorgular</td>
+          </tr>
+          <tr>
+            <td><strong>Snowflake Schema</strong></td>
+            <td>1 Fact + Boyutlar (normalized)</td>
+            <td>Daha az yer, karmaşık sorgular</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Rapor Boş Geldi"</h3>
+      <p><strong>Durum:</strong> Sabah 09:00'da gelmesi gereken rapor boş.</p>
+      <p><strong>Analiz:</strong> Gece çalışan ETL job'ı hata almış olabilir. Kaynak sistem (Source) o saatte kapalı
+        olabilir veya şifresi değişmiştir.</p>
+      <p><strong>Çözüm:</strong> Job history'den hatayı bulun ve job'ı manuel tetikleyin (Rerun).</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Veri Tipi Hatası (Truncation)"</h3>
+      <p><strong>Durum:</strong> Job çalışırken "String or binary data would be truncated" hatası veriyor.</p>
+      <p><strong>Analiz:</strong> Kaynakta 100 karakterlik bir metin var ama hedef tablo sadece 50 karaktere izin
+        veriyor.</p>
+      <p><strong>Çözüm:</strong> Hedef tablodaki sütunu genişletin (<code>VARCHAR(100)</code>) veya veriyi kırpın
+        (<code>LEFT(Column, 50)</code>).</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Connection String:</strong> "Login failed" hatası alıyorsanız, kullanıcı adı/şifre veya sunucu adresi
+        yanlıştır.</li>
+      <li><strong>Data Format:</strong> Tarih formatları (MM/DD/YYYY vs DD/MM/YYYY) en büyük düşmanınızdır. Her zaman
+        standart format (ISO 8601 - YYYY-MM-DD) kullanın.</li>
+      <li><strong>Duplicate Key:</strong> "Violation of PRIMARY KEY" hatası, aynı veriyi ikinci kez yüklemeye
+        çalıştığınızı gösterir. Yüklemeden önce hedefi temizleyin (Truncate) veya sadece yeni kayıtları alın
+        (Incremental Load).</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> "Idempotency" (Tekrarlanabilirlik) ilkesine uyun. Bir job'ı 10 kere de
+        çalıştırsanız sonuç değişmemeli veya bozulmamalıdır.</p>
+      <p><strong>Pro-Tip 2:</strong> Asla Production veritabanında ağır rapor sorgusu çalıştırmayın. Sistemi
+        kilitlersiniz (Locking). Rapor sunucusunu kullanın.</p>
+      <p><strong>Pro-Tip 3:</strong> NULL değerleri sevilmez. Sayısal alanlara 0, metin alanlarına "N/A" veya boşluk
+        atayın.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Bir CSV dosyasındaki verileri okuyup SQL veritabanına yazan basit bir Python scripti veya SSIS paketi yapın.
+      </li>
+      <li>"Incremental Load" mantığını araştırın. Neden her gün tüm veriyi silip baştan yüklemiyoruz?</li>
+      <li>Star Schema ve Snowflake Schema arasındaki farkı çizin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Full Load ve Incremental Load farkı nedir?</summary>
+      <p>Full Load her şeyi silip baştan yükler (Basit ama yavaş). Incremental Load sadece son çalışmadan sonra
+        değişenleri yükler (Karmaşık ama hızlı).</p>
+    </details>
+    <details>
+      <summary>Data Lake nedir?</summary>
+      <p>Yapısal (SQL) ve yapısal olmayan (Log, Resim, JSON) tüm verilerin ham haliyle saklandığı devasa depodur.</p>
+    </details>
+    <details>
+      <summary>Lookup Transformation nedir?</summary>
+      <p>Gelen verideki bir ID'nin (örn: MüşteriID) karşılığını (örn: Müşteri Adı) başka bir tablodan bulup getirme
+        işlemidir.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-sql.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

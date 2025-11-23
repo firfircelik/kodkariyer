@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veritabanı ve SQL - Zero to Pro</title>
+  <meta name="description" content="SQL sorguları, Join türleri, indeksleme ve veritabanı performans iyileştirme." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+  <script src="https://cdn.jsdelivr.net/npm/alasql@1.7.3/dist/alasql.min.js"></script>
+  <style>
+    .simulator-container {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border: 1px solid #333;
+    }
+
+    .sql-editor {
+      width: 100%;
+      height: 120px;
+      background: #252526;
+      color: #d4d4d4;
+      border: 1px solid #3c3c3c;
+      padding: 15px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 14px;
+      border-radius: 4px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .sql-editor:focus {
+      border-color: #007acc;
+    }
+
+    .run-btn {
+      background: #0e639c;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .run-btn:hover {
+      background: #1177bb;
+    }
+
+    .sql-result {
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    .sql-error {
+      color: #f48771;
+      margin-top: 10px;
+      font-family: monospace;
+      background: #3a1d1d;
+      padding: 10px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #cccccc;
+      font-size: 14px;
+    }
+
+    .result-table th,
+    .result-table td {
+      border: 1px solid #454545;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .result-table th {
+      background: #252526;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .result-table tr:nth-child(even) {
+      background: #2d2d2d;
+    }
+
+    .result-table tr:hover {
+      background: #37373d;
+    }
+
+    .db-info {
+      margin-bottom: 15px;
+      font-size: 0.9em;
+      color: #aaa;
+    }
+
+    .db-info code {
+      color: #4ec9b0;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Veritabanı ve SQL</h1>
+    <p class="intro">
+      Veri, modern dünyanın petrolüdür; SQL (Structured Query Language) ise bu petrolü çıkaran sondaj makinesidir. Bir
+      destek mühendisi olarak, sorunların köküne inmek için veritabanıyla konuşabilmeniz şarttır.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> <code>SELECT * FROM Users</code> yazabilir.</li>
+        <li><strong>Mid:</strong> <code>JOIN</code>, <code>GROUP BY</code>, <code>HAVING</code> kullanır, veriyi
+          filtreler ve sıralar.</li>
+        <li><strong>Pro:</strong> İndekslerin (Index) nasıl çalıştığını bilir, yavaş sorguları (Slow Query) analiz eder,
+          Stored Procedure yazar, Transaction yönetir.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>RDBMS (İlişkisel Veritabanı)</h3>
+    <p>Verilerin tablolar halinde saklandığı ve bu tabloların birbirleriyle ilişkili olduğu sistemlerdir (MSSQL,
+      PostgreSQL, MySQL, Oracle).</p>
+    <ul>
+      <li><strong>Table (Tablo):</strong> Excel sayfası gibidir. Sütunlar (Column) ve Satırlar (Row) vardır.</li>
+      <li><strong>Primary Key (PK):</strong> Bir satırı benzersiz kılan kimlik numarasıdır (örn: TC Kimlik No, ID).</li>
+      <li><strong>Foreign Key (FK):</strong> Başka bir tablodaki PK'ye referans verir. İlişkiyi kurar.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>CRUD Operasyonları</h3>
+    <p>Veritabanı ile yapılan 4 temel işlem:</p>
+    <pre><code class="language-sql">-- CREATE (Ekleme)
+INSERT INTO Users (Name, Email) VALUES ('Nesli', 'nesli@example.com');
+
+-- READ (Okuma)
+SELECT * FROM Users WHERE Name = 'Nesli';
+
+-- UPDATE (Güncelleme) - DİKKAT: WHERE unutma!
+UPDATE Users SET Email = 'new@example.com' WHERE Name = 'Nesli';
+
+-- DELETE (Silme) - DİKKAT: WHERE unutma!
+DELETE FROM Users WHERE Name = 'Nesli';</code></pre>
+
+    <h3>JOIN Türleri (Birleştirme)</h3>
+    <p>Farklı tablolardaki verileri tek bir sonuçta birleştirmek için kullanılır.</p>
+    <ul>
+      <li><strong>INNER JOIN:</strong> Her iki tabloda da eşleşen kayıtları getirir. (Kesişim)</li>
+      <li><strong>LEFT JOIN:</strong> Sol tablodaki tüm kayıtları, sağdakinden eşleşenleri getirir. Eşleşmeyenler NULL
+        gelir.</li>
+      <li><strong>RIGHT JOIN:</strong> Sağ tablodaki tüm kayıtları, soldakinden eşleşenleri getirir.</li>
+      <li><strong>FULL OUTER JOIN:</strong> Her iki tablodaki tüm kayıtları getirir.</li>
+    </ul>
+    <pre><code class="language-sql">SELECT Orders.OrderID, Customers.CustomerName
+FROM Orders
+INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID;</code></pre>
+
+    <h3>Aggregation (Gruplama)</h3>
+    <p>Veriyi özetlemek için kullanılır.</p>
+    <pre><code class="language-sql">SELECT Country, COUNT(*) as UserCount
+FROM Users
+GROUP BY Country
+HAVING COUNT(*) > 5; -- Sadece 5'ten fazla kullanıcısı olan ülkeler</code></pre>
+
+    <h3>Set Operations (Küme İşlemleri) - UNION, INTERSECT</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>İşlem</th>
+            <th>Açıklama</th>
+            <th>Örnek</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>UNION</strong></td>
+            <td>İki sorguyu birleştirir, tekrarları siler</td>
+            <td><code>SELECT Name FROM A UNION SELECT Name FROM B</code></td>
+          </tr>
+          <tr>
+            <td><strong>UNION ALL</strong></td>
+            <td>Birleştirir, tekrarları korur (hızlı)</td>
+            <td><code>SELECT ID FROM T1 UNION ALL SELECT ID FROM T2</code></td>
+          </tr>
+          <tr>
+            <td><strong>INTERSECT</strong></td>
+            <td>Ortak kayıtlar</td>
+            <td><code>SELECT Email FROM Users INTERSECT SELECT Email FROM Subs</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Index & Performance</h3>
+    <pre><code class="language-sql">-- Index oluşturma (hızlandırır)
+CREATE INDEX idx_email ON Users(Email);
+
+-- Subquery (alt sorgu)
+SELECT * FROM Products WHERE Price > (SELECT AVG(Price) FROM Products);</code></pre>
+
+    <h3>Transaction (İşlem Bütünlüğü)</h3>
+    <pre><code class="language-sql">BEGIN TRANSACTION;
+UPDATE Accounts SET Balance = Balance - 100 WHERE ID = 1;
+UPDATE Accounts SET Balance = Balance + 100 WHERE ID = 2;
+COMMIT; -- veya ROLLBACK;</code></pre>
+
+    <h2>💻 Professional SQL Lab</h2>
+    <p>Gelişmiş SQL simülatörü: Query history, saved queries, schema viewer ve daha fazlası!</p>
+
+    <div class="simulator-container">
+      <!-- Schema Viewer -->
+      <div style="background: #252526; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+        <h4 style="margin: 0 0 10px 0; color: #4ec9b0;">📊 Database Schema</h4>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 12px;">
+          <div style="background: #1e1e1e; padding: 10px; border-radius: 4px; border-left: 3px solid #f48771;">
+            <strong>Users</strong>
+            <div style="color: #aaa; margin-top: 5px;">
+              • ID (INT)<br>
+              • Name (VARCHAR)<br>
+              • Email (VARCHAR)<br>
+              • Country (VARCHAR)
+            </div>
+          </div>
+          <div style="background: #1e1e1e; padding: 10px; border-radius: 4px; border-left: 3px solid #f9c74f;">
+            <strong>Orders</strong>
+            <div style="color: #aaa; margin-top: 5px;">
+              • OrderID (INT)<br>
+              • UserID (INT)<br>
+              • Amount (INT)
+            </div>
+          </div>
+          <div style="background: #1e1e1e; padding: 10px; border-radius: 4px; border-left: 3px solid #4ec9b0;">
+            <strong>Products</strong>
+            <div style="color: #aaa; margin-top: 5px;">
+              • ProductID (INT)<br>
+              • Name (VARCHAR)<br>
+              • Price (DECIMAL)<br>
+              • Stock (INT)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sample Queries -->
+      <div style="margin-bottom: 15px;">
+        <h4 style="margin: 0 0 10px 0; color: #4ec9b0;">💡 Örnek Sorgular</h4>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button onclick="loadQuery(1)"
+            style="background: #2d2d2d; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+            En çok sipariş veren müşteri
+          </button>
+          <button onclick="loadQuery(2)"
+            style="background: #2d2d2d; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+            Ülke bazında toplam
+          </button>
+          <button onclick="loadQuery(3)"
+            style="background: #2d2d2d; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+            HAVING örneği
+          </button>
+          <button onclick="loadQuery(4)"
+            style="background: #2d2d2d; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+            Subquery ile ürünler
+          </button>
+          <button onclick="loadQuery(5)"
+            style="background: #2d2d2d; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+            3-table JOIN
+          </button>
+        </div>
+      </div>
+
+      <!-- SQL Editor -->
+      <textarea id="sqlInput" class="sql-editor" spellcheck="false">SELECT u.Name, u.Country, COUNT(o.OrderID) as TotalOrders
+FROM Users u
+LEFT JOIN Orders o ON u.ID = o.UserID
+GROUP BY u.ID, u.Name, u.Country
+ORDER BY TotalOrders DESC</textarea>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button onclick="runSQL()" class="run-btn">▶ Çalıştır</button>
+        <button onclick="saveQuery()"
+          style="background: #6c757d; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          💾 Kaydet
+        </button>
+        <button onclick="clearEditor()"
+          style="background: #6c757d; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🗑️ Temizle
+        </button>
+        <button onclick="showHistory()"
+          style="background: #6c757d; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          📜 History
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div id="sqlError" class="sql-error"></div>
+      <div id="sqlResult" class="sql-result"></div>
+    </div>
+
+    <script>
+      // Initialize Enhanced Database
+      (function () {
+        try {
+          // Users Table
+          alasql("CREATE TABLE Users (ID INT, Name STRING, Email STRING, Country STRING)");
+          alasql("INSERT INTO Users VALUES (1, 'Nesli', 'nesli@example.com', 'Turkey')");
+          alasql("INSERT INTO Users VALUES (2, 'Ahmet', 'ahmet@test.com', 'Germany')");
+          alasql("INSERT INTO Users VALUES (3, 'Ayşe', 'ayse@domain.com', 'Turkey')");
+          alasql("INSERT INTO Users VALUES (4, 'John', 'john@doe.com', 'USA')");
+          alasql("INSERT INTO Users VALUES (5, 'Maria', 'maria@email.com', 'Spain')");
+
+          // Orders Table
+          alasql("CREATE TABLE Orders (OrderID INT, UserID INT, Amount INT)");
+          alasql("INSERT INTO Orders VALUES (101, 1, 500)");
+          alasql("INSERT INTO Orders VALUES (102, 1, 300)");
+          alasql("INSERT INTO Orders VALUES (103, 2, 1500)");
+          alasql("INSERT INTO Orders VALUES (104, 4, 250)");
+          alasql("INSERT INTO Orders VALUES (105, 3, 700)");
+          alasql("INSERT INTO Orders VALUES (106, 1, 200)");
+
+          // Products Table
+          alasql("CREATE TABLE Products (ProductID INT, Name STRING, Price DECIMAL, Stock INT)");
+          alasql("INSERT INTO Products VALUES (1, 'Laptop', 5000, 50)");
+          alasql("INSERT INTO Products VALUES (2, 'Mouse', 100, 200)");
+          alasql("INSERT INTO Products VALUES (3, 'Keyboard', 300, 150)");
+          alasql("INSERT INTO Products VALUES (4, 'Monitor', 2000, 80)");
+        } catch (e) {
+          console.error("DB Init Error:", e);
+        }
+      })();
+
+      // Query History
+      let queryHistory = [];
+      let savedQueries = [];
+
+      function loadQuery(num) {
+        const queries = {
+          1: `-- En çok sipariş veren müşteri
+SELECT u.Name, COUNT(o.OrderID) as OrderCount, SUM(o.Amount) as TotalSpent
+FROM Users u
+JOIN Orders o ON u.ID = o.UserID
+GROUP BY u.ID, u.Name
+ORDER BY OrderCount DESC
+LIMIT 1`,
+
+          2: `-- Ülke bazında toplam sipariş
+SELECT u.Country, COUNT(o.OrderID) as TotalOrders, SUM(o.Amount) as Revenue
+FROM Users u
+LEFT JOIN Orders o ON u.ID = o.UserID
+GROUP BY u.Country
+ORDER BY Revenue DESC`,
+
+          3: `-- Sipariş sayısı 2'den fazla olan müşteriler (HAVING)
+SELECT u.Name, COUNT(o.OrderID) as OrderCount
+FROM Users u
+JOIN Orders o ON u.ID = o.UserID
+GROUP BY u.ID, u.Name
+HAVING COUNT(o.OrderID) > 2`,
+
+          4: `-- Ortalama fiyatın üzerindeki ürünler (Subquery)
+SELECT Name, Price
+FROM Products
+WHERE Price > (SELECT AVG(Price) FROM Products)
+ORDER BY Price DESC`,
+
+          5: `-- 3-Table JOIN örneği
+SELECT u.Name, o.OrderID, p.Name as ProductName
+FROM Users u
+JOIN Orders o ON u.ID = o.UserID
+JOIN Products p ON p.ProductID = 1
+LIMIT 5`
+        };
+
+        document.getElementById("sqlInput").value = queries[num];
+      }
+
+      function runSQL() {
+        const sql = document.getElementById("sqlInput").value.trim();
+        const resultDiv = document.getElementById("sqlResult");
+        const errorDiv = document.getElementById("sqlError");
+
+        if (!sql) {
+          errorDiv.style.display = "block";
+          errorDiv.innerHTML = "❌ Lütfen bir sorgu girin!";
+          return;
+        }
+
+        resultDiv.innerHTML = "";
+        errorDiv.style.display = "none";
+        errorDiv.innerHTML = "";
+
+        // Add to history
+        if (!queryHistory.includes(sql)) {
+          queryHistory.unshift(sql);
+          if (queryHistory.length > 10) queryHistory.pop();
+        }
+
+        const startTime = performance.now();
+
+        try {
+          const res = alasql(sql);
+          const endTime = performance.now();
+          const execTime = (endTime - startTime).toFixed(2);
+
+          if (Array.isArray(res)) {
+            if (res.length > 0) {
+              let table = "<table class='result-table'><thead><tr>";
+              for (let key in res[0]) {
+                table += "<th>" + key + "</th>";
+              }
+              table += "</tr></thead><tbody>";
+              res.forEach(function (row) {
+                table += "<tr>";
+                for (let key in row) {
+                  table += "<td>" + (row[key] !== null && row[key] !== undefined ? row[key] : '<em style="color: #888;">NULL</em>') + "</td>";
+                }
+                table += "</tr>";
+              });
+              table += "</tbody></table>";
+              table += `<div style="margin-top: 10px; color: #4ec9b0; font-size: 13px;">✓ ${res.length} rows returned in ${execTime}ms</div>`;
+              resultDiv.innerHTML = table;
+            } else {
+              resultDiv.innerHTML = "<p style='color: #aaa;'>✓ Query executed successfully (0 rows returned)</p>";
+            }
+          } else {
+            resultDiv.innerHTML = `<p style='color: #4ec9b0;'>✓ Query executed successfully! Affected rows: ${res || 0} (${execTime}ms)</p>`;
+          }
+        } catch (e) {
+          errorDiv.style.display = "block";
+          errorDiv.innerHTML = "❌ SQL Error: " + e.message;
+        }
+      }
+
+      function saveQuery() {
+        const sql = document.getElementById("sqlInput").value.trim();
+        if (!sql) {
+          alert("Boş sorgu kaydedilemez!");
+          return;
+        }
+        const name = prompt("Sorgu adı:", "My Query");
+        if (name) {
+          savedQueries.push({ name, sql });
+          alert("✓ Sorgu kaydedildi! (Bu session için geçerli)");
+        }
+      }
+
+      function clearEditor() {
+        document.getElementById("sqlInput").value = "";
+        document.getElementById("sqlResult").innerHTML = "";
+        document.getElementById("sqlError").style.display = "none";
+      }
+
+      function showHistory() {
+        if (queryHistory.length === 0) {
+          alert("Query history boş!");
+          return;
+        }
+
+        let msg = "📜 Query History:\n\n";
+        queryHistory.forEach((q, i) => {
+          msg += `${i + 1}. ${q.substring(0, 50)}...\n`;
+        });
+
+        const idx = prompt(msg + "\nHangisini yüklemek istersiniz? (1-" + queryHistory.length + ")");
+        if (idx && idx > 0 && idx <= queryHistory.length) {
+          document.getElementById("sqlInput").value = queryHistory[idx - 1];
+        }
+      }
+
+      // Keyboard shortcut: Ctrl+Enter to run
+      document.getElementById("sqlInput").addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runSQL();
+        }
+      });
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Rapor Hatalı Geliyor"</h3>
+      <p><strong>Durum:</strong> Müşteri, sipariş sayısının eksik olduğunu söylüyor.</p>
+      <p><strong>Çözüm:</strong> Muhtemelen <code>INNER JOIN</code> kullanılmıştır ve bazı siparişlerin müşteri kaydı
+        silinmiştir veya tam tersi. <code>LEFT JOIN</code> kullanarak kayıp veriyi tespit edebilirsiniz.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Sistem Çok Yavaşladı"</h3>
+      <p><strong>Durum:</strong> Belirli bir arama yapıldığında sistem donuyor.</p>
+      <p><strong>Çözüm:</strong> Sorgu "Full Table Scan" yapıyor olabilir. İlgili sütunda (örn: Email)
+        <strong>Index</strong> var mı kontrol et. Yoksa ekle.
+      </p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Sözdizimi (Syntax):</strong> Virgül, parantez hatası var mı?</li>
+      <li><strong>Veri Tipi:</strong> Sayısal alana metin mi girmeye çalışıyorsun?</li>
+      <li><strong>Bağlantı:</strong> Connection String doğru mu? Firewall portu (1433, 5432, 3306) açık mı?</li>
+      <li><strong>Locking:</strong> Başka bir işlem tabloyu kilitlemiş olabilir mi? (<code>sp_who2</code> veya
+        <code>pg_stat_activity</code>).
+      </li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Asla <code>UPDATE</code> veya <code>DELETE</code> sorgusunu <code>WHERE</code>
+        olmadan çalıştırmayın. Önce <code>SELECT</code> ile neyi sileceğinizi görün.</p>
+      <p><strong>Pro-Tip 2:</strong> Kritik işlemleri <code>BEGIN TRANSACTION</code> ile başlatın. Hata yaparsanız
+        <code>ROLLBACK</code> ile geri alabilirsiniz. Her şey tamamsa <code>COMMIT</code> dersiniz.
+      </p>
+      <p><strong>Pro-Tip 3:</strong> <code>SELECT *</code> kullanmaktan kaçının. Sadece ihtiyacınız olan sütunları
+        çekin. Performansı artırır.</p>
+      <p><strong>Pro-Tip 4:</strong> <code>NOLOCK</code> (MSSQL) kullanarak kilitlenmiş tablolardan veri okuyabilirsiniz
+        (Kirli okuma riski vardır ama raporlamada hayat kurtarır).</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Yukarıdaki simülatörde "Orders" tablosundan en yüksek tutarlı (Amount) siparişi bulun.</li>
+      <li>"Users" tablosuna kendi adınızı ekleyen bir <code>INSERT</code> sorgusu yazın ve çalıştırın.</li>
+      <li>Yanlışlıkla tüm tabloyu silmemek için bir Transaction bloğu yazın ve test edin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>DELETE ve TRUNCATE arasındaki fark nedir?</summary>
+      <p>DELETE satır satır siler, log tutar ve geri alınabilir (yavaştır). TRUNCATE tabloyu anında boşaltır, log tutmaz
+        ve geri alınamaz (çok hızlıdır).</p>
+    </details>
+    <details>
+      <summary>Primary Key ve Unique Key farkı nedir?</summary>
+      <script>
+        // Initialize Enhanced Database
+        (function () {
+          try {
+            // Customers
+            alasql("CREATE TABLE Customers (CustomerID INT, Name STRING, Email STRING, Country STRING, City STRING)");
+            alasql("INSERT INTO Customers VALUES (1, 'Ahmet Yılmaz', 'ahmet@example.com', 'Turkey', 'Istanbul')");
+            alasql("INSERT INTO Customers VALUES (2, 'Ayşe Demir', 'ayse@test.com', 'Turkey', 'Ankara')");
+            alasql("INSERT INTO Customers VALUES (3, 'John Smith', 'john@mail.com', 'USA', 'New York')");
+            alasql("INSERT INTO Customers VALUES (4, 'Maria Garcia', 'maria@email.com', 'Spain', 'Madrid')");
+            alasql("INSERT INTO Customers VALUES (5, 'Li Wei', 'li@sample.com', 'China', 'Beijing')");
+
+            // Products
+            alasql("CREATE TABLE Products (ProductID INT, ProductName STRING, Price INT, Stock INT)");
+            alasql("INSERT INTO Products VALUES (1, 'Laptop', 5000, 50)");
+            alasql("INSERT INTO Products VALUES (2, 'Mouse', 100, 200)");
+            alasql("INSERT INTO Products VALUES (3, 'Keyboard', 300, 150)");
+            alasql("INSERT INTO Products VALUES (4, 'Monitor', 2000, 80)");
+            alasql("INSERT INTO Products VALUES (5, 'Webcam', 500, 120)");
+
+            // Orders
+            alasql("CREATE TABLE Orders (OrderID INT, CustomerID INT, ProductID INT, Quantity INT, OrderDate STRING)");
+            alasql("INSERT INTO Orders VALUES (101, 1, 1, 2, '2024-01-15')");
+            alasql("INSERT INTO Orders VALUES (102, 1, 2, 5, '2024-01-16')");
+            alasql("INSERT INTO Orders VALUES (103, 2, 3, 1, '2024-01-20')");
+            alasql("INSERT INTO Orders VALUES (104, 3, 1, 1, '2024-02-01')");
+            alasql("INSERT INTO Orders VALUES (105, 3, 4, 2, '2024-02-05')");
+            alasql("INSERT INTO Orders VALUES (106, 4, 5, 3, '2024-02-10')");
+            alasql("INSERT INTO Orders VALUES (107, 1, 4, 1, '2024-02-15')");
+          } catch (e) {
+            console.error("DB Init Error:", e);
+          }
+        })();
+
+        function loadExample(num) {
+          const examples = {
+            1: `-- En çok sipariş veren müşteriler (JOIN kullanımı)
+SELECT c.Name, c.Country, COUNT(o.OrderID) as OrderCount
+FROM Customers c
+LEFT JOIN Orders o ON c.CustomerID = o.CustomerID
+GROUP BY c.CustomerID, c.Name, c.Country
+ORDER BY OrderCount DESC`,
+
+            2: `-- Ülke bazında toplam sipariş sayısı (GROUP BY)
+SELECT c.Country, COUNT(o.OrderID) as TotalOrders
+FROM Customers c
+LEFT JOIN Orders o ON c.CustomerID = o.CustomerID
+GROUP BY c.Country
+HAVING COUNT(o.OrderID) > 0`,
+
+            3: `-- Ortalama fiyatın üzerindeki ürünler (Subquery)
+SELECT ProductName, Price
+FROM Products
+WHERE Price > (SELECT AVG(Price) FROM Products)
+ORDER BY Price DESC`,
+
+            4: `-- Tüm verileri göster
+SELECT 'Customers' as TableName, COUNT(*) as RowCount FROM Customers
+UNION ALL
+SELECT 'Orders', COUNT(*) FROM Orders
+UNION ALL
+SELECT 'Products', COUNT(*) FROM Products`
+          };
+
+          document.getElementById("sqlInput").value = examples[num];
+        }
+
+        function clearResults() {
+          document.getElementById("sqlResult").innerHTML = "";
+          document.getElementById("sqlError").style.display = "none";
+          document.getElementById("sqlError").innerHTML = "";
+        }
+
+        window.runSQL = function () {
+          var sql = document.getElementById("sqlInput").value;
+          var resultDiv = document.getElementById("sqlResult");
+          var errorDiv = document.getElementById("sqlError");
+
+          resultDiv.innerHTML = "";
+          errorDiv.style.display = "none";
+          errorDiv.innerHTML = "";
+
+          try {
+            var res = alasql(sql);
+            if (Array.isArray(res)) {
+              if (res.length > 0) {
+                var table = "<table class='result-table'><thead><tr>";
+                for (var key in res[0]) {
+                  table += "<th>" + key + "</th>";
+                }
+                table += "</tr></thead><tbody>";
+                res.forEach(function (row) {
+                  table += "<tr>";
+                  for (var key in row) {
+                    table += "<td>" + (row[key] !== null ? row[key] : '<em>NULL</em>') + "</td>";
+                  }
+                  table += "</tr>";
+                });
+                table += "</tbody></table>";
+                table += `<div style="margin-top: 10px; color: #4ec9b0; font-size: 13px;">✓ ${res.length} satır döndürüldü</div>`;
+                resultDiv.innerHTML = table;
+              } else {
+                resultDiv.innerHTML = "<p style='color: #aaa;'>Sorgu çalıştı ancak sonuç dönmedi (veya boş).</p>";
+              }
+            } else {
+              resultDiv.innerHTML = "<p style='color: #4ec9b0;'>✓ İşlem Başarılı! Etkilenen satır: " + (res || 0) + "</p>";
+            }
+          } catch (e) {
+            errorDiv.style.display = "block";
+            errorDiv.innerHTML = "❌ Hata: " + e.message;
+          }
+        };
+      </script>
+</body>
+
+</html>

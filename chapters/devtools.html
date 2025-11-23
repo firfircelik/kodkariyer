@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarayıcı Konsolu ve DevTools - Zero to Pro</title>
+  <meta name="description" content="Chrome DevTools, Network analizi, Console hataları ve HAR dosyası inceleme." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Tarayıcı Konsolu ve DevTools</h1>
+    <p class="intro">
+      Web siteleri sihir değildir. Arkada dönen her şeyi, tarayıcınızın "DevTools" (Geliştirici Araçları) penceresinden
+      görebilirsiniz. Bir destek mühendisi için F12 tuşu, doktorun stetoskopu gibidir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> F12'ye basıp Console'daki kırmızı hataları görür.</li>
+        <li><strong>Mid:</strong> Network sekmesinden giden istekleri (Request) ve cevapları (Response) inceler.</li>
+        <li><strong>Pro:</strong> HAR dosyası (Log) alır, analiz eder. Performance sekmesinde darboğazları bulur. Cookie
+          ve Local Storage manipüle eder.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>DevTools Sekmeleri</h3>
+    <ul>
+      <li><strong>Elements:</strong> Sayfanın iskeleti (HTML) ve makyajı (CSS). Buradan metinleri ve renkleri geçici
+        olarak değiştirebilirsiniz.</li>
+      <li><strong>Console:</strong> Hata mesajlarının ve JavaScript çıktılarının görüldüğü yer. Kırmızı = Hata, Sarı =
+        Uyarı.</li>
+      <li><strong>Network:</strong> En kritik sekme. Sayfa yüklenirken sunucuyla yapılan tüm konuşmalar burada akar.
+      </li>
+      <li><strong>Application:</strong> Çerezler (Cookies), Local Storage ve Cache burada tutulur.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Network Analizi</h3>
+    <p>Bir butona bastınız ve hiçbir şey olmadı mı? Network sekmesine bakın.</p>
+    <ul>
+      <li><strong>Status:</strong> 200 (OK) mi, 500 (Hata) mı?</li>
+      <li><strong>Type:</strong> XHR/Fetch (API isteği) mi, Img (Resim) mi?</li>
+      <li><strong>Time:</strong> Ne kadar sürdü? (Latency).</li>
+      <li><strong>Payload/Response:</strong> Ne gönderdik? Ne cevap aldık?</li>
+    </ul>
+
+    <h3>HAR Dosyası (HTTP Archive)</h3>
+    <p>Kullanıcının bilgisayarında olan bir sorunu kendi bilgisayarınızda göremezsiniz. Kullanıcıdan bir <strong>HAR
+        dosyası</strong> istersiniz. Bu dosya, o anki tüm Network trafiğinin kaydıdır. Kendi bilgisayarınızda açıp
+      "Playback" yapabilirsiniz.</p>
+
+    <h4>DevTools Quick Reference</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Panel</th>
+            <th>Kullanım</th>
+            <th>Örnek</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Console</td>
+            <td>JS hatalarını görüntüle</td>
+            <td><code>console.log()</code></td>
+          </tr>
+          <tr>
+            <td>Network</td>
+            <td>API isteklerini izle</td>
+            <td>Status 500 ara</td>
+          </tr>
+          <tr>
+            <td>Elements</td>
+            <td>HTML/CSS düzenle</td>
+            <td>Renkleri değiştir</td>
+          </tr>
+          <tr>
+            <td>Application</td>
+            <td>Storage & Cookies</td>
+            <td>Token kontrol et</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Butona Basıyorum Çalışmıyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı "Kaydet" diyor, ekran donuyor.</p>
+      <p><strong>Analiz:</strong> Console'u açın. <code>Uncaught TypeError: Cannot read property of undefined</code>
+        gibi bir JavaScript hatası varsa, kod patlamıştır. Ekran görüntüsü alıp yazılımcıya atın.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Sayfa Çok Yavaş"</h3>
+      <p><strong>Durum:</strong> Site 10 saniyede açılıyor.</p>
+      <p><strong>Analiz:</strong> Network sekmesini açın. "Waterfall" (Şelale) grafiğine bakın. 5MB boyutunda bir resim
+        mi var? Yoksa bir API cevabı 8 saniye mi sürüyor?</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Cache Temizleme:</strong> Bazen tarayıcı eski kodu hatırlar. Network sekmesinde "Disable Cache"
+        kutusunu işaretleyin.</li>
+      <li><strong>Preserve Log:</strong> Sayfa yenilenince loglar silinir. Hatayı yakalamak için Console ve Network
+        ayarlarında "Preserve Log"u açın.</li>
+      <li><strong>Mobile View:</strong> Sol üstteki telefon ikonuna basarak sitenin mobilde nasıl göründüğünü test edin.
+      </li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Sağ tık > "Copy as cURL". Bir API isteğini kopyalayıp terminalde veya Postman'de
+        aynısını çalıştırabilirsiniz.</p>
+      <p><strong>Pro-Tip 2:</strong> <code>document.designMode = 'on'</code> komutunu Console'a yazarsanız, sayfadaki
+        her şeyi Word gibi düzenleyebilirsiniz (Screenshot hilesi).</p>
+      <p><strong>Pro-Tip 3:</strong> CORS (Cross-Origin Resource Sharing) hataları Console'da görünür.
+        "Access-Control-Allow-Origin" hatası görüyorsanız, sunucu ayarı eksiktir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Bu sayfada F12'ye basın. Elements sekmesinden başlığı ("Tarayıcı Konsolu...") değiştirip kendi adınızı yazın.
+      </li>
+      <li>Console sekmesine <code>alert("Merhaba")</code> yazıp Enter'a basın.</li>
+      <li>Network sekmesini açın, sayfayı yenileyin ve <code>index.css</code> dosyasının ne kadar sürede yüklendiğine
+        bakın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Local Storage ve Session Storage farkı nedir?</summary>
+      <p>Session Storage tarayıcı kapanınca silinir. Local Storage siz silene kadar kalır.</p>
+    </details>
+    <details>
+      <summary>TTFB (Time To First Byte) nedir?</summary>
+      <p>Sunucudan ilk baytın gelmesi için geçen süredir. Sunucunun hızını gösterir.</p>
+    </details>
+    <details>
+      <summary>Hard Reload nedir?</summary>
+      <p>CTRL+F5 (veya CMD+Shift+R). Önbelleği (Cache) yok sayarak sayfayı sunucudan sıfırdan indirir.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-javascript.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

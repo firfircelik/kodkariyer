@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulut Bilişim - Zero to Pro</title>
+  <meta name="description" content="SaaS, PaaS, IaaS, AWS, Azure, Docker ve Kubernetes temelleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Bulut Bilişim (Cloud Computing)</h1>
+    <p class="intro">
+      Bulut, aslında "başkasının bilgisayarıdır". Kendi sunucularınızı satın alıp bakımını yapmak yerine, Amazon (AWS),
+      Microsoft (Azure) veya Google'dan (GCP) kiralarsınız. Elektrik faturası gibi, kullandığınız kadar ödersiniz.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Bulutun ne olduğunu ve Gmail'in bir bulut hizmeti olduğunu bilir.</li>
+        <li><strong>Mid:</strong> IaaS, PaaS, SaaS farkını bilir. Sanal Makine (VM) açabilir.</li>
+        <li><strong>Pro:</strong> Docker/Kubernetes bilir, Load Balancer yapılandırır, maliyet optimizasyonu yapar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Hizmet Modelleri (Pizza Analojisi)</h3>
+    <ul>
+      <li><strong>On-Premise (Evde Yap):</strong> Peyniri, hamuru al, fırını yak, pişir, ye, bulaşığı yıka. (Her şeyden
+        sen sorumlusun).</li>
+      <li><strong>IaaS (Infrastructure as a Service - Dondurulmuş Pizza):</strong> Mutfağı ve fırını kiralarsın, pizzayı
+        sen getirir pişirirsin. (AWS EC2, Azure VM). İşletim sistemi ve uygulama senin sorumluluğunda.</li>
+      <li><strong>PaaS (Platform as a Service - Eve Sipariş):</strong> Sadece pizzayı seçersin, nasıl piştiğiyle
+        ilgilenmezsin. (Heroku, Azure App Service). Sadece kodunla ilgilenirsin.</li>
+      <li><strong>SaaS (Software as a Service - Restoranda Ye):</strong> Gidersin, yersin, çıkarsın. (Gmail, Dropbox,
+        Salesforce). Sadece kullanırsın.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Sanal Makineler (VM) vs Konteynerler (Docker)</h3>
+    <p>VM'ler bir apartman dairesi gibidir, her birinin kendi mutfağı banyosu (İşletim Sistemi) vardır. Konteynerler ise
+      otel odası gibidir, mutfağı banyoyu (OS Kernel) ortak kullanırlar, bu yüzden çok daha hafif ve hızlıdırlar.</p>
+
+    <h3>Yük Dengeleme (Load Balancing)</h3>
+    <p>Gelen trafiği birden fazla sunucuya dağıtan trafik polisidir. Bir sunucu çökerse, trafiği diğerine yönlendirir
+      (High Availability).</p>
+
+    <h3>Ölçekleme (Scaling)</h3>
+    <ul>
+      <li><strong>Vertical Scaling (Scale Up):</strong> Sunucunun RAM'ini, CPU'sunu artırmak. (Daha güçlü motor takmak).
+      </li>
+      <li><strong>Horizontal Scaling (Scale Out):</strong> Yanına bir sunucu daha eklemek. (İkinci bir araba almak).
+        Bulutun gücü buradadır.</li>
+    </ul>
+
+    <h4>Hizmet Modelleri Görsel</h4>
+    <pre class="mermaid">
+graph LR
+    A[On-Premise<br/>Tüm Sorumluluk] --> B[IaaS<br/>Sunucu Kontrolü]
+    B --> C[PaaS<br/>Kod Odaklı]
+    C --> D[SaaS<br/>Sadece Kullan]
+    style A fill:#f48771
+    style B fill:#f9c74f
+    style C fill:#90be6d
+    style D fill:#4ec9b0
+    </pre>
+
+    <h2>💻 Cloud Cost Calculator</h2>
+    <p>Basit bir bulut maliyet hesaplayıcı. VM sayısı ve çalışma saatini girin.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">VM Tipi:</label>
+        <select id="vmType"
+          style="padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; width: 200px;">
+          <option value="0.01">t2.micro ($0.01/saat)</option>
+          <option value="0.05">t2.small ($0.05/saat)</option>
+          <option value="0.10">t2.medium ($0.10/saat)</option>
+          <option value="0.20">m5.large ($0.20/saat)</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">VM Sayısı:</label>
+        <input id="vmCount" type="number" value="2" min="1" max="100"
+          style="width: 100px; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Günde Kaç Saat Çalışacak:</label>
+        <input id="hoursPerDay" type="number" value="24" min="1" max="24"
+          style="width: 100px; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <button onclick="calculateCost()"
+        style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+        💰 Hesapla
+      </button>
+      <div id="costResult"
+        style="margin-top: 20px; color: #4ec9b0; font-family: monospace; font-size: 16px; font-weight: 600;"></div>
+    </div>
+
+    <script>
+      function calculateCost() {
+        const vmType = parseFloat(document.getElementById('vmType').value);
+        const vmCount = parseInt(document.getElementById('vmCount').value);
+        const hoursPerDay = parseInt(document.getElementById('hoursPerDay').value);
+        
+        const dailyCost = vmType * vmCount * hoursPerDay;
+        const monthlyCost = dailyCost * 30;
+        
+        document.getElementById('costResult').innerHTML = `
+📊 Günlük Maliyet: $${dailyCost.toFixed(2)}<br>
+📊 Aylık Maliyet: $${monthlyCost.toFixed(2)}<br>
+📊 Yıllık Maliyet: $${(monthlyCost * 12).toFixed(2)}
+        `;
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Black Friday Yoğunluğu"</h3>
+      <p><strong>Durum:</strong> E-ticaret sitesi kampanya günü çöküyor.</p>
+      <p><strong>Çözüm:</strong> Auto-Scaling grubu kurarak, trafik arttığında otomatik olarak yeni sunucular
+        açılmasını, trafik azaldığında kapanmasını sağlamak.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Sunucuya Bağlanamıyorum"</h3>
+      <p><strong>Durum:</strong> Yeni açılan AWS EC2 sunucusuna SSH yapılamıyor.</p>
+      <p><strong>Analiz:</strong> Security Group (Sanal Firewall) ayarlarında 22. porta (SSH) izin verilmemiş olabilir.
+      </p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Erişim (IAM):</strong> "Access Denied" hatası alıyorsanız, kullanıcının o kaynağa erişim yetkisi
+        (Policy) yoktur.</li>
+      <li><strong>Ağ (VPC):</strong> Sunucular birbirini görmüyorsa, aynı VPC veya Subnet'te olmayabilirler. Route Table
+        ayarlarını kontrol edin.</li>
+      <li><strong>Maliyet:</strong> Fatura yüksek geldiyse, açık unutulmuş sunucuları veya kullanılmayan "Elastic
+        IP"leri kontrol edin.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Kaynaklarınızı etiketleyin (Tagging). "Project: X", "Owner: Ali" gibi. Faturayı
+        kimin ödeyeceğini bilmek önemlidir.</p>
+      <p><strong>Pro-Tip 2:</strong> Bütçe alarmı (Budget Alert) kurun. Fatura sürprizi yaşamayın.</p>
+      <p><strong>Pro-Tip 3:</strong> "Infrastructure as Code" (Terraform) öğrenin. Tıklayarak sunucu kurmak amatör
+        işidir, kodla kurmak profesyoneldir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>AWS veya Azure'da ücretsiz (Free Tier) bir hesap açın.</li>
+      <li>En küçük boyutta (t2.micro) bir Linux sunucu başlatın ve içine Apache web sunucusu kurun.</li>
+      <li>Sunucuyu kapatıp silin (Terminate). (Bunu yapmazsanız para yazar!).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Region ve Availability Zone (AZ) nedir?</summary>
+      <p>Region coğrafi bölgedir (örn: Frankfurt). AZ ise o bölgedeki birbirinden bağımsız veri merkezleridir. Bir AZ
+        yanarsa diğeri çalışmaya devam eder.</p>
+    </details>
+    <details>
+      <summary>S3 nedir?</summary>
+      <p>AWS'nin dosya depolama servisidir (Simple Storage Service). Sınırsız kapasitelidir ve %99.999999999
+        dayanıklılık sunar.</p>
+    </details>
+    <details>
+      <summary>Serverless ne demek?</summary>
+      <p>Sunucu yok demek değildir. Sunucu yönetimiyle sizin uğraşmamanız demektir. (örn: AWS Lambda).</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

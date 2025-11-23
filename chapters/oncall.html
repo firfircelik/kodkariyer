@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>On-Call ve Olay Müdahalesi - Zero to Pro</title>
+  <meta name="description"
+    content="On-Call nöbet süreçleri, SEV seviyeleri, PagerDuty kullanımı ve Post-Mortem kültürü." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>On-Call ve Olay Müdahalesi</h1>
+    <p class="intro">
+      Gece saat 03:00'te telefonunuzun "Siren" sesiyle çaldığını hayal edin. Sistem çökmüş, şirket para kaybediyor ve
+      herkes sizin çözmenizi bekliyor. Hoş geldiniz, On-Call (Nöbetçi) mühendissiniz.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Telefon çalınca panikler, ne yapacağını bilemez.</li>
+        <li><strong>Mid:</strong> Runbook'u (Talimatname) takip eder, sorunu çözemezse bir üst seviyeye (Escalation)
+          aktarır.</li>
+        <li><strong>Pro:</strong> Krizi yönetir (Incident Commander), iletişimi sağlar ve olay sonrası kök neden
+          analizini (Post-Mortem) yazar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>SEV Seviyeleri (Severity)</h3>
+    <p>Her olay aynı aciliyette değildir.</p>
+    <ul>
+      <li><strong>SEV-1 (Critical):</strong> Sistem tamamen kapalı. Şirket para/itibar kaybediyor. (Örn: Trendyol'a
+        girilemiyor). <strong>Aksiyon:</strong> Hemen uyan, herkesi uyandır.</li>
+      <li><strong>SEV-2 (High):</strong> Sistem çalışıyor ama bazı özellikler bozuk. (Örn: Sepete ürün ekleniyor ama
+        ödeme yapılamıyor). <strong>Aksiyon:</strong> Hemen müdahale et.</li>
+      <li><strong>SEV-3 (Medium):</strong> Rahatsız edici ama acil değil. (Örn: Raporlar yavaş geliyor).
+        <strong>Aksiyon:</strong> Mesai saatinde bak.
+      </li>
+      <li><strong>SEV-4 (Low):</strong> Kozmetik sorunlar. (Örn: Logoda yazım hatası).</li>
+    </ul>
+
+    <h4>SEV Levels Table</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>SEV</th>
+            <th>Etki</th>
+            <th>Response</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background: #f48771;">
+            <td>SEV-1</td>
+            <td>Kritik</td>
+            <td>15 dk</td>
+          </tr>
+          <tr style="background: #f9c74f; color: #000;">
+            <td>SEV-2</td>
+            <td>Yüksek</td>
+            <td>1 saat</td>
+          </tr>
+          <tr style="background: #90be6d;">
+            <td>SEV-3</td>
+            <td>Orta</td>
+            <td>4 saat</td>
+          </tr>
+          <tr style="background: #4ec9b0;">
+            <td>SEV-4</td>
+            <td>Düşük</td>
+            <td>1 gün</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>💻 Severity Calculator</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <label style="color: #aaa;">Etkilenen kullanıcı: <input id="userC" type="number" value="100"
+          style="width:100px; padding:5px; background:#252526; color:#d4d4d4; border:1px solid #3c3c3c; border-radius:4px;"></label><br>
+      <label style="color: #aaa; margin-top: 10px; display: inline-block;"><input type="checkbox" id="revLoss"> Gelir
+        kaybı var</label><br>
+      <button onclick="calcS()"
+        style="background: #0e639c; color: white; border: none; padding: 8px 16px; margin-top: 10px; cursor: pointer; border-radius: 4px; font-weight: 600;">Hesapla</button>
+      <div id="sevR"
+        style="margin-top: 15px; padding: 15px; background: #252526; border-radius: 4px; font-size: 18px; font-weight: 600;">
+      </div>
+    </div>
+    <script>
+      function calcS() {
+        const u = parseInt(document.getElementById('userC').value);
+        const r = document.getElementById('revLoss').checked;
+        let s, c;
+        if (u > 1000 || r) { s = "SEV-1"; c = "#f48771"; }
+        else if (u > 100) { s = "SEV-2"; c = "#f9c74f"; }
+        else if (u > 10) { s = "SEV-3"; c = "#90be6d"; }
+        else { s = "SEV-4"; c = "#4ec9b0"; }
+        document.getElementById('sevR').innerHTML = `<div style="color: ${c};">Önerilen: ${s}</div>`;
+      }
+    </script>
+
+    <h3>Araçlar</h3>
+    <p><strong>PagerDuty / OpsGenie:</strong> İzleme sistemleri (Splunk, Grafana) bir sorun algıladığında bu araçlara
+      sinyal gönderir. Bu araçlar da sizi arar, SMS atar, bildirim gönderir. Uyanana kadar susmazlar.</p>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Olay Döngüsü (Incident Lifecycle)</h3>
+    <ol>
+      <li><strong>Detect (Tespit):</strong> Alarm çalar.</li>
+      <li><strong>Acknowledge (Onay):</strong> "Gördüm, bakıyorum" demektir. Alarmı susturur. (Bunu yapmazsanız 5 dakika
+        sonra yöneticinizi arar!).</li>
+      <li><strong>Investigate (Araştırma):</strong> Loglara bak, sorunu anla.</li>
+      <li><strong>Mitigate (Yatıştırma):</strong> Sorunu geçici de olsa çöz. (Örn: Hatalı güncellemeyi geri al -
+        Rollback).</li>
+      <li><strong>Resolve (Çözüm):</strong> Kalıcı çözüm.</li>
+      <li><strong>Post-Mortem:</strong> Olay sonrası raporlama.</li>
+    </ol>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Site Açılmıyor (SEV-1)"</h3>
+      <p><strong>Saat:</strong> 02:45</p>
+      <p><strong>Aksiyon:</strong></p>
+      <ol>
+        <li>Ack butonuna bas.</li>
+        <li>Bilgisayarı aç, VPN'e bağlan.</li>
+        <li>Status Page'e "Sorunun farkındayız" yaz.</li>
+        <li>Son yapılan değişikliklere bak. (Biri kod mu attı?).</li>
+        <li>Çözemiyorsan "Incident Bridge" (Acil Durum Konferansı) aç ve diğer ekipleri çağır.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Yanlış Alarm (False Positive)"</h3>
+      <p><strong>Durum:</strong> CPU %90 oldu diye alarm çalıyor ama sistem gayet hızlı.</p>
+      <p><strong>Ders:</strong> Alarm eşiklerini (Threshold) düzeltin. Gereksiz alarmlar "Alarm Yorgunluğu" (Alert
+        Fatigue) yaratır ve gerçek bir sorunu kaçırmanıza neden olur.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Runbook Yok:</strong> Ne yapacağınızı bilmiyorsanız, panik yapmayın. Önceki benzer olaylara bakın.
+      </li>
+      <li><strong>Erişim Sorunu:</strong> Nöbetteyken şifrenizin süresinin dolmadığından emin olun.</li>
+      <li><strong>İletişim:</strong> Teknik ekip sorunu çözerken, birinin de müşterilere (veya yöneticilere) düzenli
+        bilgi vermesi gerekir. Sessizlik korkutur.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Kahraman olmaya çalışmayın. 15 dakikada çözemediyseniz yardım isteyin (Escalate).
+        Şirketin kaderi sizin egonuzdan önemlidir.</p>
+      <p><strong>Pro-Tip 2:</strong> Blameless (Suçlamasız) Post-Mortem kültürü çok önemlidir. "Ahmet sunucuyu bozdu"
+        değil, "Sistem Ahmet'in sunucuyu bozmasına izin verdi" demelisiniz.</p>
+      <p><strong>Pro-Tip 3:</strong> Nöbet devir teslimlerinde (Handover) açık kalan sorunları mutlaka konuşun.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Telefonunuza PagerDuty veya OpsGenie uygulamasını indirin (Demo modunda kurcalayın).</li>
+      <li>Bir "Status Page" güncelleme metni yazın. (Hem teknik olmayan, hem de güven veren bir dil kullanın).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>MTTR ve MTBF nedir?</summary>
+      <p>MTTR (Mean Time To Repair): Ortalama tamir süresi. (Ne kadar hızlı çözüyoruz?). MTBF (Mean Time Between
+        Failures): İki hata arasındaki ortalama süre. (Sistem ne kadar sağlam?).</p>
+    </details>
+    <details>
+      <summary>Bir incident sırasında önceliğiniz nedir?</summary>
+      <p>Sorunun kök nedenini bulmak değil, servisi tekrar çalışır hale getirmektir (Mitigation). Kök neden sonra
+        araştırılır.</p>
+    </details>
+    <details>
+      <summary>Stresle nasıl başa çıkarsınız?</summary>
+      <p>Sakin kalarak, prosedürleri (Runbook) takip ederek ve gerektiğinde yardım isteyerek.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

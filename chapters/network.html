@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ağ ve Bağlantı Temelleri - Zero to Pro</title>
+  <meta name="description" content="OSI modeli, TCP/IP, DNS, DHCP ve ağ sorunlarını giderme teknikleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Ağ ve Bağlantı Temelleri</h1>
+    <p class="intro">
+      Bir IT destek mühendisinin en güçlü silahı ağ bilgisidir. "İnternetim yavaş" veya "Sunucuya bağlanamıyorum"
+      şikayetlerinin arkasındaki teknik gerçekleri anlamak, sizi sıradan bir destek elemanından bir mühendise
+      dönüştürür.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> IP adresi nedir bilir, <code>ping</code> atabilir.</li>
+        <li><strong>Mid:</strong> DNS ve DHCP farkını bilir, portları (80, 443, 22) tanır, <code>tracert</code> ve
+          <code>telnet</code> kullanır.
+        </li>
+        <li><strong>Pro:</strong> OSI katmanlarında sorun izole eder, Wireshark ile paket analizi yapar, Subnetting ve
+          VPN tünel sorunlarını çözer.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>OSI Modeli (Open Systems Interconnection)</h3>
+    <p>Ağ iletişimini 7 katmana bölen bu model, sorun gidermenin haritasıdır.</p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Katman</th>
+            <th>Adı</th>
+            <th>Görevi</th>
+            <th>Sorun Örneği</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>7</td>
+            <td>Application</td>
+            <td>Kullanıcının gördüğü arayüz (HTTP, FTP)</td>
+            <td>Tarayıcı hatası (404, 500)</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>Presentation</td>
+            <td>Veri formatı ve şifreleme (SSL/TLS)</td>
+            <td>SSL sertifika hatası, bozuk karakterler</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Session</td>
+            <td>Oturum yönetimi</td>
+            <td>Login timeout, oturumun düşmesi</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Transport</td>
+            <td>Veri iletimi (TCP/UDP, Portlar)</td>
+            <td>Port kapalı, güvenlik duvarı engeli</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Network</td>
+            <td>Yönlendirme ve IP adresleme (Router)</td>
+            <td>Yanlış IP, Rota (Route) yok</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Data Link</td>
+            <td>Fiziksel adresleme (MAC, Switch)</td>
+            <td>MAC filtresi, Switch port hatası</td>
+          </tr>
+          <tr>
+            <td>1</td>
+            <td>Physical</td>
+            <td>Kablolar, Sinyaller (Hub, Kablo)</td>
+            <td>Kablo kopuk, Wi-Fi sinyali yok</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>TCP vs UDP</h3>
+    <ul>
+      <li><strong>TCP (Transmission Control Protocol):</strong> Güvenilirdir. Verinin ulaştığını teyit eder (ACK). Web,
+        Email, Dosya transferi için kullanılır. Yavaştır ama garantilidir.</li>
+      <li><strong>UDP (User Datagram Protocol):</strong> Hızlıdır ama garantisizdir. Veriyi gönderir ve arkasına bakmaz.
+        Video akışı, VoIP, Online oyunlar için kullanılır.</li>
+    </ul>
+
+    <h4>TCP 3-Way Handshake (Bağlantı Kurma)</h4>
+    <pre class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Server
+    Client->>Server: SYN (Merhaba, bağlanmak istiyorum)
+    Server->>Client: SYN-ACK (Tamam, ben de hazırım)
+    Client->>Server: ACK (Anlaştık, başlayalım)
+    Note over Client,Server: Bağlantı kuruldu ✅
+    </pre>
+
+    <h3>DNS ve DHCP</h3>
+    <ul>
+      <li><strong>DNS (Domain Name System):</strong> İnternetin telefon rehberidir. <code>google.com</code>'u
+        <code>142.250.185.78</code> IP adresine çevirir.
+      </li>
+      <li><strong>DHCP (Dynamic Host Configuration Protocol):</strong> Ağdaki cihazlara otomatik IP adresi, Subnet Mask
+        ve Gateway dağıtır.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Kritik Portlar</h3>
+    <p>Bir binadaki kapı numaraları gibidir. Hangi hizmetin nerede çalıştığını belirtir.</p>
+    <ul>
+      <li><strong>20/21:</strong> FTP (Dosya Transferi)</li>
+      <li><strong>22:</strong> SSH (Güvenli Uzaktan Erişim - Linux/Network Cihazları)</li>
+      <li><strong>23:</strong> Telnet (Güvensiz Uzaktan Erişim)</li>
+      <li><strong>25:</strong> SMTP (E-posta Gönderimi)</li>
+      <li><strong>53:</strong> DNS (Alan Adı Çözümleme)</li>
+      <li><strong>80:</strong> HTTP (Güvensiz Web)</li>
+      <li><strong>443:</strong> HTTPS (Güvenli Web)</li>
+      <li><strong>3389:</strong> RDP (Uzak Masaüstü - Windows)</li>
+    </ul>
+
+    <h3>Komut Satırı Araçları</h3>
+    <p>Her işletim sisteminde bulunan bu araçlar eliniz ayağınızdır.</p>
+
+    <h4>Ping</h4>
+    <p>Hedef ulaşılabilir mi? (ICMP protokolü)</p>
+    <pre><code class="language-bash">ping google.com
+# Yanıt süresi (latency) ve paket kaybı (packet loss) önemlidir.</code></pre>
+
+    <h4>Tracert / Traceroute</h4>
+    <p>Paket hedefe giderken hangi duraklardan (hop) geçiyor? Sorun nerede?</p>
+    <pre><code class="language-bash">tracert google.com  # Windows
+traceroute google.com # Linux/Mac</code></pre>
+
+    <h4>Telnet / Netcat (nc)</h4>
+    <p>Belirli bir port açık mı?</p>
+    <pre><code class="language-bash">telnet google.com 443
+# veya
+nc -zv google.com 443</code></pre>
+
+    <h4>Nslookup / Dig</h4>
+    <p>DNS kayıtlarını sorgular.</p>
+    <pre><code class="language-bash">nslookup google.com
+# Hangi DNS sunucusunu kullandığınızı ve dönen IP'yi gösterir.</code></pre>
+
+    <h4>Netstat</h4>
+    <p>Bilgisayardaki aktif bağlantıları ve dinleyen portları gösterir.</p>
+    <pre><code class="language-bash">netstat -an | findstr "ESTABLISHED" # Windows
+netstat -an | grep "ESTABLISHED" # Linux</code></pre>
+
+    <h2>💻 Network Tools Playground</h2>
+    <p>Aşağıdaki simülatörü kullanarak temel network komutlarının çıktılarını görebilirsiniz.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Hedef (Domain veya IP):</label>
+        <input id="netTarget" type="text" value="google.com"
+          style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; font-family: monospace;">
+      </div>
+      <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+        <button onclick="runNetTool('ping')"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          📡 Ping
+        </button>
+        <button onclick="runNetTool('tracert')"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🛤️ Traceroute
+        </button>
+        <button onclick="runNetTool('nslookup')"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🔍 Nslookup
+        </button>
+        <button onclick="runNetTool('telnet')"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          🔌 Telnet 443
+        </button>
+      </div>
+      <div id="netResult"
+        style="background: #252526; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 13px; min-height: 200px; white-space: pre-wrap; overflow-x: auto;">
+        Bir komut seçin ve test edin...
+      </div>
+    </div>
+
+    <script>
+      function runNetTool(tool) {
+        const target = document.getElementById('netTarget').value || 'google.com';
+        const resultDiv = document.getElementById('netResult');
+        let output = '';
+
+        const mockIP = '142.250.185.78';
+        const mockLatency = Math.floor(Math.random() * 30) + 10;
+
+        switch (tool) {
+          case 'ping':
+            output = `C:\\> ping ${target}\n\n`;
+            output += `Pinging ${target} [${mockIP}] with 32 bytes of data:\n\n`;
+            for (let i = 0; i < 4; i++) {
+              const time = mockLatency + Math.floor(Math.random() * 10);
+              output += `Reply from ${mockIP}: bytes=32 time=${time}ms TTL=57\n`;
+            }
+            output += `\nPing statistics for ${mockIP}:\n`;
+            output += `    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\n`;
+            output += `Approximate round trip times in milli-seconds:\n`;
+            output += `    Minimum = ${mockLatency}ms, Maximum = ${mockLatency + 10}ms, Average = ${mockLatency + 5}ms\n`;
+            break;
+
+          case 'tracert':
+            output = `C:\\> tracert ${target}\n\n`;
+            output += `Tracing route to ${target} [${mockIP}]\n`;
+            output += `over a maximum of 30 hops:\n\n`;
+            output += `  1    <1 ms    <1 ms    <1 ms  192.168.1.1 (Local Gateway)\n`;
+            output += `  2     5 ms     4 ms     6 ms  10.10.0.1 (ISP Router)\n`;
+            output += `  3    12 ms    11 ms    13 ms  172.16.5.1\n`;
+            output += `  4    ${mockLatency} ms    ${mockLatency + 2} ms    ${mockLatency + 1} ms  ${mockIP} (${target})\n\n`;
+            output += `Trace complete.\n`;
+            break;
+
+          case 'nslookup':
+            output = `C:\\> nslookup ${target}\n\n`;
+            output += `Server:  dns.google\n`;
+            output += `Address:  8.8.8.8\n\n`;
+            output += `Non-authoritative answer:\n`;
+            output += `Name:    ${target}\n`;
+            output += `Address:  ${mockIP}\n`;
+            break;
+
+          case 'telnet':
+            output = `C:\\> telnet ${target} 443\n\n`;
+            const isOpen = Math.random() > 0.2;
+            if (isOpen) {
+              output += `Trying ${mockIP}:443...\n`;
+              output += `Connected to ${target}.\n`;
+              output += `Escape character is '^]'.\n\n`;
+              output += `✅ Port 443 is OPEN\n`;
+            } else {
+              output += `Trying ${mockIP}:443...\n`;
+              output += `telnet: connect to address ${mockIP}: Connection timed out\n\n`;
+              output += `❌ Port 443 is CLOSED or filtered by firewall\n`;
+            }
+            break;
+        }
+
+        resultDiv.textContent = output;
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "İnternetim Çok Yavaş"</h3>
+      <p><strong>Analiz:</strong> Sorun kullanıcının Wi-Fi'ında mı, ISP'de mi, yoksa hedef sitede mi?</p>
+      <ol>
+        <li><strong>Ping Gateway:</strong> Modeme ping at (<code>ping 192.168.1.1</code>). Süre < 5ms olmalı. Yüksekse
+            sorun yerel ağda/Wi-Fi'da.</li>
+        <li><strong>Ping Public DNS:</strong> <code>ping 8.8.8.8</code>. Süre yüksekse sorun Servis Sağlayıcıda (ISP).
+        </li>
+        <li><strong>Hız Testi:</strong> Speedtest yaptır.</li>
+        <li><strong>Wi-Fi Kanalı:</strong> Yoğun bir kanalda olabilir, 5GHz bandına geçmesini öner.</li>
+      </ol>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Web Sitesine Giremiyorum"</h3>
+      <p><strong>Analiz:</strong> DNS mi, Sunucu mu, Firewall mı?</p>
+      <ol>
+        <li><strong>Ping IP:</strong> Sitenin IP adresine ping atabiliyor musun? Evetse, ağ bağlantısı var.</li>
+        <li><strong>Nslookup:</strong> <code>nslookup site.com</code> IP çözüyor mu? Çözmüyorsa DNS sorunu.</li>
+        <li><strong>Telnet 443:</strong> <code>telnet site.com 443</code> Bağlantı açılıyor mu? Açılmıyorsa Firewall
+          veya sunucu kapalı.</li>
+        <li><strong>Farklı Tarayıcı/Cihaz:</strong> Sorun sadece o cihazda mı?</li>
+      </ol>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <p>Sorun çözerken <strong>Bottom-Up (Aşağıdan Yukarıya)</strong> yaklaşımını kullanın:</p>
+    <ol>
+      <li><strong>Fiziksel (L1):</strong> Kablo takılı mı? Işıklar yanıyor mu? Wi-Fi açık mı?</li>
+      <li><strong>Data Link (L2):</strong> MAC adresi engelli mi? Switch portu aktif mi?</li>
+      <li><strong>Network (L3):</strong> IP adresi almış mı? (<code>ipconfig /all</code>). Gateway doğru mu?</li>
+      <li><strong>Transport (L4):</strong> Firewall portu engelliyor mu?</li>
+      <li><strong>Application (L7):</strong> Tarayıcı önbelleği, Proxy ayarları, DNS.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> "Sorun DNS'tir." Çoğu erişim sorunu DNS kaynaklıdır. İlk iş <code>8.8.8.8</code>
+        gibi farklı bir DNS ile deneyin.</p>
+      <p><strong>Pro-Tip 2:</strong> <code>ipconfig /flushdns</code> komutu hayat kurtarır. DNS önbelleğini temizler.
+      </p>
+      <p><strong>Pro-Tip 3:</strong> Bir sorunu izole etmek için "Böl ve Yönet" (Divide and Conquer) uygulayın. Sorun
+        PC'de mi, Modemde mi, Sunucuda mı?</p>
+      <p><strong>Pro-Tip 4:</strong> Wireshark kullanmayı öğrenin. Paketleri görmek, karanlıkta el feneri yakmak
+        gibidir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Kendi bilgisayarınızın IP, Subnet Mask ve Gateway adreslerini bulun.</li>
+      <li><code>google.com</code>'a <code>tracert</code> atın ve kaç hop'ta gittiğini, en yavaş hop'un hangisi olduğunu
+        analiz edin.</li>
+      <li>Bir web sitesinin IP adresini <code>nslookup</code> ile bulun, sonra tarayıcıya alan adı yerine IP adresini
+        yazarak girmeyi deneyin. Ne oldu? (Host header kavramını araştırın).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Tarayıcıya www.google.com yazıp Enter'a bastığında arka planda neler olur?</summary>
+      <p>DNS çözümleme, TCP 3-way handshake, HTTP Request gönderimi, Sunucu işleme, HTTP Response, Tarayıcı render
+        işlemi.</p>
+    </details>
+    <details>
+      <summary>TCP ve UDP arasındaki fark nedir?</summary>
+      <p>TCP bağlantı temelli ve güvenilirdir (ACK), UDP bağlantısız ve hızlıdır ama paket kaybı olabilir.</p>
+    </details>
+    <details>
+      <summary>Localhost nedir ve IP adresi kaçtır?</summary>
+      <p>Bilgisayarın kendisidir (Loopback). IPv4: 127.0.0.1, IPv6: ::1</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

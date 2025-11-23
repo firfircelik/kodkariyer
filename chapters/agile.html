@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agile ve Scrum - Zero to Pro</title>
+  <meta name="description" content="Agile metodolojisi, Scrum ritüelleri, Kanban ve Jira kullanımı." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Agile ve Scrum</h1>
+    <p class="intro">
+      Eskiden yazılımlar inşaat yapar gibi (Waterfall) yapılırdı; 6 ay planla, 6 ay kodla, 6 ay test et. Sonuç? Müşteri
+      "Ben bunu istememiştim ki" derdi. Agile (Çevik) yaklaşım ise "Parça parça yap, sürekli göster, hızlı düzelt"
+      felsefesidir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Sprint ve Daily Standup kavramlarını duymuştur.</li>
+        <li><strong>Mid:</strong> Jira üzerinde Task açar, statüsünü günceller, Story Point verir.</li>
+        <li><strong>Pro:</strong> Kanban tahtasını optimize eder (WIP Limit), Retrospektif yönetir, Velocity hesaplar.
+        </li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Scrum vs Kanban</h3>
+    <ul>
+      <li><strong>Scrum:</strong> Zaman odaklıdır. İşler 2-4 haftalık "Sprint"lere bölünür. Sprint bitince ürün çıkar.
+        Değişiklik sevilmez.</li>
+      <li><strong>Kanban:</strong> Akış odaklıdır. Sürekli bir iş gelir ve yapılır (Fabrika bandı gibi). Destek ekipleri
+        için daha uygundur. Acil iş hemen araya girebilir.</li>
+    </ul>
+
+    <h3>Roller</h3>
+    <ul>
+      <li><strong>Product Owner (PO):</strong> "Ne yapacağız?" sorusunun cevabını verir. Müşterinin temsilcisidir.</li>
+      <li><strong>Scrum Master:</strong> "Nasıl daha iyi yaparız?" sorusunun cevabını verir. Takımın önündeki engelleri
+        kaldırır.</li>
+      <li><strong>Development Team:</strong> İşi yapan kahramanlar.</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Scrum Ritüelleri (Ceremonies)</h3>
+    <ol>
+      <li><strong>Sprint Planning:</strong> Bu sprintte hangi işleri yapacağız?</li>
+      <li><strong>Daily Standup (15dk):</strong> Dün ne yaptım? Bugün ne yapacağım? Önümde engel var mı?</li>
+      <li><strong>Sprint Review:</strong> Müşteriye yapılan işin sunumu (Demo).</li>
+      <li><strong>Sprint Retrospective:</strong> Neyi iyi yaptık, neyi daha iyi yapabiliriz? (Günah çıkarma seansı).
+      </li>
+    </ol>
+
+    <h3>User Story (Kullanıcı Hikayesi)</h3>
+    <p>İşi teknik dille değil, kullanıcı diliyle anlatmaktır.</p>
+    <blockquote>
+      "Bir <strong>[Kullanıcı Tipi]</strong> olarak, <strong>[İstek]</strong> istiyorum, böylece
+      <strong>[Fayda]</strong> sağlayabilirim."
+    </blockquote>
+    <p><em>Örnek: "Bir <strong>Müşteri</strong> olarak, <strong>şifremi sıfırlamak</strong> istiyorum, böylece
+        <strong>hesabıma tekrar girebilirim</strong>."</em></p>
+
+    <h4>Sprint Timeline (2 hafta)</h4>
+    <pre class="mermaid">
+gantt
+    title Sprint Cycle
+    dateFormat  YYYY-MM-DD
+    section Sprint
+    Sprint Planning    :2024-01-01, 2h
+    Daily Standups     :2024-01-02, 10d
+    Sprint Review      :2024-01-12, 2h
+    Retrospective      :2024-01-12, 1h
+    </pre>
+
+    <h2>💻 Mini Kanban Board</h2>
+    <p>Kartları sürükleyerek durumlarını değiştirin.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+        <div>
+          <div
+            style="background: #f48771; padding: 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; font-weight: 600;">
+            📋 To Do</div>
+          <div id="todoCol" style="min-height: 200px; background: #252526; padding: 10px; border-radius: 4px;">
+            <div class="kanban-card" draggable="true" ondragstart="drag(event)">Login Bug</div>
+            <div class="kanban-card" draggable="true" ondragstart="drag(event)">Email Test</div>
+          </div>
+        </div>
+        <div>
+          <div
+            style="background: #f9c74f; padding: 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; font-weight: 600; color: #000;">
+            ⚡ Doing</div>
+          <div id="doingCol" ondrop="drop(event)" ondragover="allowDrop(event)"
+            style="min-height: 200px; background: #252526; padding: 10px; border-radius: 4px;">
+            <div class="kanban-card" draggable="true" ondragstart="drag(event)">DB Migration</div>
+          </div>
+        </div>
+        <div>
+          <div
+            style="background: #4ec9b0; padding: 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; font-weight: 600;">
+            ✅ Done</div>
+          <div id="doneCol" ondrop="drop(event)" ondragover="allowDrop(event)"
+            style="min-height: 200px; background: #252526; padding: 10px; border-radius: 4px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .kanban-card {
+        background: #37373d;
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        cursor: move;
+        color: #d4d4d4;
+        font-size: 13px;
+        border: 1px solid #3c3c3c;
+      }
+
+      .kanban-card:hover {
+        background: #424242;
+      }
+    </style>
+
+    <script>
+      function allowDrop(ev) {
+        ev.preventDefault();
+      }
+
+      function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.textContent);
+        ev.dataTransfer.effectAllowed = "move";
+      }
+
+      function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const card = document.createElement('div');
+        card.className = 'kanban-card';
+        card.draggable = true;
+        card.ondragstart = drag;
+        card.textContent = data;
+        ev.currentTarget.appendChild(card);
+
+        // Remove original
+        const cards = document.querySelectorAll('.kanban-card');
+        cards.forEach(c => {
+          if (c.textContent === data && c !== card) {
+            c.remove();
+          }
+        });
+      }
+
+      document.querySelectorAll('[id$="Col"]').forEach(col => {
+        col.ondrop = drop;
+        col.ondragover = allowDrop;
+      });
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Sprint Ortasında Acil İş"</h3>
+      <p><strong>Durum:</strong> Patron geldi, "Bunu hemen yapın" dedi.</p>
+      <p><strong>Scrum Cevabı:</strong> "Sprint planını bozamayız, Backlog'a ekleyelim, sonraki sprintte yapalım."</p>
+      <p><strong>Kanban Cevabı:</strong> "Tamam, sıraya (To Do) en üste koyuyoruz, sıradaki ilk müsait arkadaş alacak."
+      </p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Daily Standup Uzuyor"</h3>
+      <p><strong>Durum:</strong> 15 dakikalık toplantı 45 dakika sürüyor, herkes teknik detay tartışıyor.</p>
+      <p><strong>Çözüm:</strong> Scrum Master araya girmeli: "Detayları toplantı sonrasına (Parking Lot) bırakalım,
+        sadece durumu konuşalım."</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Scope Creep (Kapsam Kayması):</strong> Müşterinin sürekli "Şunu da ekleyelim" demesi. Sprint hedefini
+        tehlikeye atar. "Hayır" demeyi öğrenin.</li>
+      <li><strong>Blocker:</strong> Bir işin ilerlemesini engelleyen durum (Örn: VPN yetkisi bekliyoruz). Standup'ta
+        hemen söylenmelidir.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Jira bir amaç değil, araçtır. Jira'yı güncellemek için iş yapmayın, iş yaptığınız
+        için Jira'yı güncelleyin.</p>
+      <p><strong>Pro-Tip 2:</strong> "Definition of Done" (Bitti Tanımı) çok önemlidir. Kod bitti ama test edilmediyse o
+        iş BİTMEMİŞTİR.</p>
+      <p><strong>Pro-Tip 3:</strong> WIP (Work In Progress) limitlerine uyun. Aynı anda 5 işe başlamayın, 1 işi bitirin.
+      </p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Trello veya Jira'da kendinize bir Kanban tahtası (To Do, Doing, Done) oluşturun ve günlük işlerinizi takip
+        edin.</li>
+      <li>"Kahve yapmak" sürecini bir User Story olarak yazın ve alt görevlere (Sub-task) bölün (Suyu koy, kahveyi koy,
+        düğmeye bas...).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>MVP (Minimum Viable Product) nedir?</summary>
+      <p>Ürünün çalışır haldeki en basit versiyonudur. Mükemmel değildir ama müşterinin işini görür ve geri bildirim
+        toplar.</p>
+    </details>
+    <details>
+      <summary>Velocity nedir?</summary>
+      <p>Takımın bir sprintte tamamladığı ortalama Story Point (İş büyüklüğü) miktarıdır. Takımın hızını gösterir.</p>
+    </details>
+    <details>
+      <summary>Epic nedir?</summary>
+      <p>Tek bir sprinte sığmayacak kadar büyük işlerdir. (Örn: "Ödeme Sisteminin Yenilenmesi"). İçinde birçok User
+        Story barındırır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scripting ve Otomasyon - Zero to Pro</title>
+  <meta name="description" content="PowerShell ve Bash ile otomasyon, döngüler, değişkenler ve hata yönetimi." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Scripting ve Otomasyon</h1>
+    <p class="intro">
+      "Bir şeyi iki kereden fazla yapıyorsan, otomatize et." Scripting, bir destek mühendisinin süper gücüdür. Manuel
+      işleri saniyelere indirir ve insan hatasını ortadan kaldırır.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> "Hello World" yazdırır, basit komutları çalıştırır.</li>
+        <li><strong>Mid:</strong> Değişkenleri, döngüleri (Loop) ve koşulları (If/Else) kullanır.</li>
+        <li><strong>Pro:</strong> Hata yönetimi (Try/Catch) yapar, API çağrıları atar, Regex kullanır ve modüler
+          scriptler yazar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>PowerShell vs Bash</h3>
+    <ul>
+      <li><strong>PowerShell (.ps1):</strong> Windows dünyasının kralıdır. Nesne tabanlıdır (Object-oriented). Çıktılar
+        metin değil, nesnedir.</li>
+      <li><strong>Bash (.sh):</strong> Linux/Unix dünyasının standardıdır. Metin tabanlıdır. Dosya işlemleri ve sistem
+        yönetiminde çok hızlıdır.</li>
+    </ul>
+
+    <h4>Hızlı Karşılaştırma</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Özellik</th>
+            <th>PowerShell</th>
+            <th>Bash</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Değişken</td>
+            <td><code>$name = "Value"</code></td>
+            <td><code>name="Value"</code> (boşluksuz!)</td>
+          </tr>
+          <tr>
+            <td>Karşılaştırma</td>
+            <td><code>-eq, -gt, -lt</code></td>
+            <td><code>==, -gt, -lt</code></td>
+          </tr>
+          <tr>
+            <td>Loop</td>
+            <td><code>foreach ($item in $list)</code></td>
+            <td><code>for item in "${list[@]}"</code></td>
+          </tr>
+          <tr>
+            <td>Yorum</td>
+            <td><code># Yorum</code></td>
+            <td><code># Yorum</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Değişkenler (Variables)</h3>
+    <p>Veriyi sakladığımız kutulardır.</p>
+    <div class="code-group">
+      <h4>PowerShell</h4>
+      <pre><code class="language-powershell">$isim = "Nesli"
+$sayi = 10
+Write-Host "Merhaba $isim"</code></pre>
+      <h4>Bash</h4>
+      <pre><code class="language-bash">isim="Nesli" # Boşluk bırakma!
+sayi=10
+echo "Merhaba $isim"</code></pre>
+    </div>
+
+    <h3>Koşullar (If/Else)</h3>
+    <p>Karar verme mekanizmasıdır.</p>
+    <div class="code-group">
+      <h4>PowerShell</h4>
+      <pre><code class="language-powershell">if ($sayi -gt 5) {
+    Write-Host "Sayı 5'ten büyük"
+} else {
+    Write-Host "Sayı küçük"
+}</code></pre>
+      <h4>Bash</h4>
+      <pre><code class="language-bash">if [ $sayi -gt 5 ]; then
+    echo "Sayı 5'ten büyük"
+else
+    echo "Sayı küçük"
+fi</code></pre>
+    </div>
+
+    <h3>Döngüler (Loops)</h3>
+    <p>Tekrar eden işler için kullanılır.</p>
+    <div class="code-group">
+      <h4>PowerShell</h4>
+      <pre><code class="language-powershell">$sunucular = @("Server1", "Server2", "Server3")
+foreach ($s in $sunucular) {
+    Write-Host "Kontrol ediliyor: $s"
+}</code></pre>
+      <h4>Bash</h4>
+      <pre><code class="language-bash">sunucular=("Server1" "Server2" "Server3")
+for s in "${sunucular[@]}"; do
+    echo "Kontrol ediliyor: $s"
+done</code></pre>
+    </div>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Eski Logları Temizle"</h3>
+      <p><strong>Görev:</strong> Diski dolduran 30 günden eski log dosyalarını sil.</p>
+      <pre><code class="language-powershell"># PowerShell
+Get-ChildItem "C:\Logs" -Recurse | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item</code></pre>
+      <pre><code class="language-bash"># Bash
+find /var/log -name "*.log" -mtime +30 -delete</code></pre>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Servis Çalışıyor mu?"</h3>
+      <p><strong>Görev:</strong> Kritik bir servisin durumunu kontrol et, çalışmıyorsa başlat.</p>
+      <pre><code class="language-powershell"># PowerShell
+$service = Get-Service -Name "Spooler"
+if ($service.Status -ne 'Running') {
+    Start-Service -Name "Spooler"
+    Write-Host "Servis başlatıldı."
+}</code></pre>
+    </div>
+
+    <h2>💻 Script Playground</h2>
+    <p>Aşağıdaki editörü kullanarak basit PowerShell veya Bash komutlarını test edebilirsiniz (simüle edilmiş çıktı).
+    </p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Script Türü:</label>
+        <select id="scriptLang"
+          style="padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+          <option value="powershell">PowerShell</option>
+          <option value="bash">Bash</option>
+        </select>
+      </div>
+      <textarea id="scriptCode"
+        style="width: 100%; height: 150px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 15px; font-family: 'Consolas', monospace; font-size: 14px; border-radius: 4px; resize: vertical;">Write-Host "Hello from PowerShell!"</textarea>
+      <button onclick="runScript()"
+        style="background: #0e639c; color: white; border: none; padding: 8px 16px; margin-top: 10px; cursor: pointer; border-radius: 4px; font-weight: 600;">▶
+        Çalıştır</button>
+      <div id="scriptOutput"
+        style="margin-top: 20px; background: #252526; color: #4ec9b0; padding: 15px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 13px; min-height: 100px; white-space: pre-wrap;">
+        Çıktı burada görünecek...
+      </div>
+    </div>
+
+    <script>
+      function runScript() {
+        const code = document.getElementById('scriptCode').value;
+        const lang = document.getElementById('scriptLang').value;
+        const output = document.getElementById('scriptOutput');
+
+        let result = '';
+        if (code.includes('Write-Host') || code.includes('echo')) {
+          const match = code.match(/[\"'](.+?)[\"']/);
+          if (match) {
+            result = match[1];
+          } else {
+            result = 'Çıktı üretildi.';
+          }
+        } else if (code.includes('Get-Date')) {
+          result = new Date().toLocaleString('tr-TR');
+        } else if (code.includes('Get-Service')) {
+          result = 'Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler\nRunning  wuauserv           Windows Update';
+        } else {
+          result = '✓ Script çalıştırıldı. (Bu bir simülasyondur)';
+        }
+
+        output.textContent = `[${lang.toUpperCase()}] ${result}`;
+      }
+    </script>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Execution Policy (PowerShell):</strong> Script çalışmıyorsa
+        <code>Set-ExecutionPolicy RemoteSigned</code> yapın.
+      </li>
+      <li><strong>Permission Denied (Bash):</strong> <code>chmod +x script.sh</code> ile çalıştırma izni verin.</li>
+      <li><strong>Path Sorunları:</strong> Dosya yollarını tam verin (Absolute Path) veya <code>.\script.ps1</code> /
+        <code>./script.sh</code> kullanın.
+      </li>
+      <li><strong>Değişken Kapsamı (Scope):</strong> Fonksiyon içindeki değişken dışarıda görünmeyebilir.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Kodunuza yorum ekleyin (Comment). 6 ay sonra kendi yazdığınız kodu
+        hatırlamayacaksınız.</p>
+      <p><strong>Pro-Tip 2:</strong> <code>Try-Catch</code> blokları kullanın. Hata olduğunda script patlamasın, log
+        yazıp devam etsin.</p>
+      <p><strong>Pro-Tip 3:</strong> Tehlikeli komutları (Silme, Durdurma) önce <code>-WhatIf</code> (PowerShell) veya
+        <code>echo</code> (Bash) ile test edin.
+      </p>
+      <p><strong>Pro-Tip 4:</strong> Pipe (<code>|</code>) operatörü dostunuzdur. Bir komutun çıktısını diğerine girdi
+        olarak verir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Bilgisayarınızdaki boş disk alanını ekrana yazdıran bir script yazın.</li>
+      <li>Bir klasördeki tüm .txt dosyalarının adının sonuna "_yedek" ekleyen bir script yazın.</li>
+      <li>Kullanıcıdan bir sayı isteyen ve bu sayının karesini ekrana yazdıran interaktif bir script yazın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Pipe (|) operatörü ne işe yarar?</summary>
+      <p>Soldaki komutun çıktısını (Output) sağdaki komuta girdi (Input) olarak aktarır.</p>
+    </details>
+    <details>
+      <summary>PowerShell'de $null ile boş string ("") arasındaki fark nedir?</summary>
+      <p>$null değişkenin bellekte yeri olmadığını, "" ise bellekte yeri olan ama içi boş bir metin olduğunu gösterir.
+      </p>
+    </details>
+    <details>
+      <summary>Cron Job nedir?</summary>
+      <p>Linux/Unix sistemlerde belirli zamanlarda otomatik çalışacak görevlerin (scriptlerin) tanımlandığı
+        zamanlayıcıdır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-powershell.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

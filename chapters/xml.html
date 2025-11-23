@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XML ve Veri Formatları - Zero to Pro</title>
+  <meta name="description"
+    content="XML yapısı, XPath, XSLT, JSON karşılaştırması ve veri formatı hatalarını giderme." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>XML ve Veri Formatları</h1>
+    <p class="intro">
+      Verilerin sistemler arasında seyahat etmesi için bir bavula ihtiyacı vardır. XML (eXtensible Markup Language)
+      yıllarca bu işin kralıydı. Artık JSON popüler olsa da, kurumsal sistemlerde (SOAP, Config dosyaları) XML hala her
+      yerdedir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Tag (Etiket) ve Attribute (Özellik) farkını bilir.</li>
+        <li><strong>Mid:</strong> XML ve JSON arasındaki farkı bilir, XPath ile veri arayabilir.</li>
+        <li><strong>Pro:</strong> XSD ile doğrulama (Validation) yapar, XSLT ile dönüşüm yazar, SOAP mesajlarını analiz
+          eder.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>XML Yapısı</h3>
+    <p>Ağaç yapısındadır (Tree Structure). Bir kök (Root) element olmak zorundadır.</p>
+    <pre><code class="language-xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Kutuphane&gt; &lt;!-- Root Element --&gt;
+  &lt;Kitap id="1"&gt; &lt;!-- Element ve Attribute --&gt;
+    &lt;Ad&gt;Sefiller&lt;/Ad&gt;
+    &lt;Yazar&gt;Victor Hugo&lt;/Yazar&gt;
+  &lt;/Kitap&gt;
+&lt;/Kutuphane&gt;</code></pre>
+
+    <h3>XML vs JSON</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Özellik</th>
+            <th>XML</th>
+            <th>JSON</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Okunabilirlik</td>
+            <td>Daha karmaşık, etiketler tekrar eder</td>
+            <td>Daha temiz, az karakter</td>
+          </tr>
+          <tr>
+            <td>Veri Tipleri</td>
+            <td>Hepsi metindir (String)</td>
+            <td>String, Number, Boolean, Array destekler</td>
+          </tr>
+          <tr>
+            <td>Kullanım Alanı</td>
+            <td>SOAP Servisleri, Konfigürasyonlar</td>
+            <td>REST API, Web Uygulamaları</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>XPath (XML Path Language)</h3>
+    <p>XML içindeki veriyi bulmak için kullanılan sorgu dilidir. SQL'in XML versiyonu gibidir.</p>
+    <ul>
+      <li><code>/Kutuphane/Kitap</code> : Kökten başlayarak Kitapları seçer.</li>
+      <li><code>//Yazar</code> : Nerede olursa olsun Yazar etiketlerini seçer.</li>
+      <li><code>/Kutuphane/Kitap[@id='1']</code> : ID'si 1 olan kitabı seçer.</li>
+    </ul>
+
+    <h3>XSD (XML Schema Definition)</h3>
+    <p>XML dosyasının kurallarını belirler. "Yazar alanı zorunludur", "ID sayı olmalıdır" gibi kurallar burada
+      tanımlanır.</p>
+
+    <h3>CDATA (Character Data)</h3>
+    <p>XML ayrıştırıcısının (Parser) yorumlamaması gereken metinler için kullanılır. İçinde <code>&lt;</code>,
+      <code>&gt;</code> gibi özel karakterler geçen kod blokları için idealdir.
+    </p>
+    <pre><code class="language-xml">&lt;Kod&gt;&lt;![CDATA[ if (a < b) { return true; } ]]&gt;&lt;/Kod&gt;</code></pre>
+
+    <h4>XML Ağaç Yapısı (Tree Structure)</h4>
+    <pre class="mermaid">
+graph TD
+    A[Kutuphane<br/>Root] --> B[Kitap id=1]
+    A --> C[Kitap id=2]
+    B --> D[Ad: Sefiller]
+    B --> E[Yazar: V.Hugo]
+    C --> F[Ad: 1984]
+    C --> G[Yazar: Orwell]
+    </pre>
+
+    <h2>💻 XML Validator & Formatter</h2>
+    <p>Aşağıdaki editöre XML kodunuzu yapıştırın, hata kontrolü ve formatlama yapılacak.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <textarea id="xmlInput"
+        style="width: 100%; height: 200px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 15px; font-family: 'Consolas', monospace; font-size: 14px; border-radius: 4px; resize: vertical;">&lt;?xml version="1.0"?&gt;
+&lt;person&gt;&lt;name&gt;Ali&lt;/name&gt;&lt;age&gt;25&lt;/age&gt;&lt;/person&gt;</textarea>
+      <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button onclick="validateXML()"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          ✓ Validate
+        </button>
+        <button onclick="formatXML()"
+          style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+          ⚡ Format/Prettify
+        </button>
+      </div>
+      <div id="xmlResult"
+        style="margin-top: 15px; color: #4ec9b0; font-family: monospace; font-size: 14px; min-height: 40px;"></div>
+    </div>
+
+    <script>
+      function validateXML() {
+        const xmlText = document.getElementById('xmlInput').value;
+        const result = document.getElementById('xmlResult');
+        
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+          const parseError = xmlDoc.querySelector("parsererror");
+          
+          if (parseError) {
+            result.innerHTML = '❌ <span style="color: #f48771;">XML Hatası: Well-formed değil!</span><br>' + parseError.textContent;
+          } else {
+            result.innerHTML = '✅ <span style="color: #4ec9b0;">XML Well-Formed (Geçerli)</span>';
+          }
+        } catch (e) {
+          result.innerHTML = '❌ <span style="color: #f48771;">Hata: ' + e.message + '</span>';
+        }
+      }
+      
+      function formatXML() {
+        const xmlText = document.getElementById('xmlInput').value;
+        const input = document.getElementById('xmlInput');
+        
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+          const serializer = new XMLSerializer();
+          let formatted = serializer.serializeToString(xmlDoc);
+          
+          // Simple formatting
+          formatted = formatted.replace(/></g, '>\n<');
+          let indent = 0;
+          formatted = formatted.split('\n').map(line => {
+            if (line.match(/<\/\w+>/)) indent--;
+            const spaces = '  '.repeat(Math.max(indent, 0));
+            if (line.match(/<\w+[^>]*>/)) indent++;
+            return spaces + line;
+          }).join('\n');
+          
+          input.value = formatted;
+          document.getElementById('xmlResult').innerHTML = '✓ <span style="color: #4ec9b0;">Formatlandı!</span>';
+        } catch (e) {
+          document. getElementById('xmlResult').innerHTML = '❌ <span style="color: #f48771;">Format hatası</span>';
+        }
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Uygulama Başlamıyor"</h3>
+      <p><strong>Durum:</strong> Bir servis config dosyasını okuyamadığı için çöküyor.</p>
+      <p><strong>Analiz:</strong> Config.xml dosyasını açın. Kapanmamış bir etiket (<code>&lt;Tag&gt;</code> var ama
+        <code>&lt;/Tag&gt;</code> yok) veya tırnak işareti hatası (<code>id="1</code>) olabilir.
+      </p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Entegrasyon Hatası"</h3>
+      <p><strong>Durum:</strong> Karşı sisteme veri gönderirken hata alıyorsunuz.</p>
+      <p><strong>Analiz:</strong> Gönderdiğiniz XML, karşı tarafın XSD şemasına uymuyor olabilir. Zorunlu bir alanı boş
+        göndermiş olabilirsiniz.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Well-Formed Check:</strong> XML kurallarına (sözdizimi) uyuyor mu? Tarayıcıda açarak kontrol edin.
+      </li>
+      <li><strong>Valid Check:</strong> XSD şemasına uyuyor mu? (Validator araçları kullanın).</li>
+      <li><strong>Encoding:</strong> Türkçe karakter sorunu varsa <code>encoding="UTF-8"</code> olduğundan ve dosyanın
+        UTF-8 kaydedildiğinden emin olun.</li>
+      <li><strong>Special Characters:</strong> <code>&</code>, <code><</code>, <code>></code> karakterlerini
+        <code>&amp;amp;</code>, <code>&amp;lt;</code>, <code>&amp;gt;</code> olarak escape edin.
+      </li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Büyük XML dosyalarını Notepad ile açmayın, donar. Notepad++ veya VS Code kullanın.
+      </p>
+      <p><strong>Pro-Tip 2:</strong> XML'i JSON'a çeviren online araçlar (XML to JSON converter) yapıyı anlamanızı
+        kolaylaştırır.</p>
+      <p><strong>Pro-Tip 3:</strong> Loglarda XML okurken "Pretty Print" (Formatlama) eklentisi kullanın, tek satır XML
+        okunmaz.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>İçinde Hata olan bozuk bir XML dosyası oluşturun (kapanmamış tag vb.) ve tarayıcıda açarak hatayı görün.</li>
+      <li>Bir XML dosyasındaki tüm "Email" etiketlerini bulacak XPath sorgusunu yazın.</li>
+      <li>JSON formatındaki bir veriyi (örn: <code>{"ad": "Ali"}</code>) XML formatına çevirin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>XML ve HTML arasındaki fark nedir?</summary>
+      <p>HTML veriyi göstermek (Display) içindir, etiketler önceden tanımlıdır. XML veriyi taşımak (Transport) içindir,
+        etiketleri siz tanımlarsınız.</p>
+    </details>
+    <details>
+      <summary>CDATA nedir?</summary>
+      <p>Parser'ın "burayı yorumlama, olduğu gibi metin olarak al" dediği bölümdür.</p>
+    </details>
+    <details>
+      <summary>DOM ve SAX parser farkı nedir?</summary>
+      <p>DOM tüm XML'i belleğe yükler (Hızlı erişim, çok RAM). SAX satır satır okur (Az RAM, tek yönlü okuma).</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-markup.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

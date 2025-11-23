@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS Dynamics ve Uygulama İzleme - Zero to Pro</title>
+  <meta name="description"
+    content="Dynamics 365 izleme, Plugin Trace Logs, API limitleri ve performans sorunlarını giderme." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>MS Dynamics ve Uygulama İzleme</h1>
+    <p class="intro">
+      "CRM çok yavaş" şikayeti, bir destek mühendisinin kabusudur. Sorun kullanıcının internetinde mi, yazdığınız bir
+      eklentide (Plugin) mi, yoksa Microsoft'un sunucularında mı? Bunu anlamak için Dynamics 365'in kaputunun altına
+      bakmanız gerekir.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> "System Jobs" menüsünden hatalı işleri (Failed Jobs) görebilir.</li>
+        <li><strong>Mid:</strong> Plugin Trace Log'larını açıp hatanın hangi satırda olduğunu bulur.</li>
+        <li><strong>Pro:</strong> Azure Application Insights ile uçtan uca (End-to-End) izleme yapar, API limitlerini
+          (Throttling) yönetir.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Dynamics 365 Nedir?</h3>
+    <p>Microsoft'un CRM (Müşteri İlişkileri) ve ERP (Kurumsal Kaynak Planlama) çözümüdür. Satış, pazarlama, servis gibi
+      modülleri vardır.</p>
+
+    <h3>APM (Application Performance Monitoring)</h3>
+    <p>Uygulamanın sağlığını izleme sanatıdır. Sadece "Çalışıyor mu?" değil, "Ne kadar hızlı çalışıyor?" sorusuna cevap
+      verir.</p>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Plugin Trace Logs</h3>
+    <p>Dynamics içinde çalışan özel kodların (Plugin/Workflow) bıraktığı ayak izleridir. Bir hata olduğunda
+      geliştiricinin koyduğu <code>tracingService.Trace("Hata burada");</code> mesajlarını buradan okursunuz.</p>
+
+    <h3>API Limitleri (Throttling)</h3>
+    <p>Bulut sınırsız değildir. Microsoft, sistemi korumak için belirli bir süre içinde yapabileceğiniz işlem sayısını
+      sınırlar. Sınırı aşarsanız <code>429 Too Many Requests</code> hatası alırsınız.</p>
+
+    <h3>Senkron vs Asenkron</h3>
+    <ul>
+      <li><strong>Synchronous (Eşzamanlı):</strong> Kullanıcı "Kaydet"e basar ve işlem bitene kadar ekran donar. Hata
+        olursa işlem iptal olur (Rollback).</li>
+      <li><strong>Asynchronous (Eşzamansız):</strong> Kullanıcı "Kaydet"e basar, işlem arka planda sıraya (Queue) girer.
+        Kullanıcı beklemez.</li>
+    </ul>
+
+    <h4>Plugin Execution Pipeline</h4>
+    <pre class="mermaid">
+graph LR
+    A[User Action] --> B[Pre-Validation]
+    B --> C[Pre-Operation]
+    C --> D[Database Operation]
+    D --> E[Post-Operation]
+    E --> F[Complete]
+    </pre>
+
+    <h4>Performance Tips</h4>
+    <ul>
+      <li>Synchronous plugin → max 2 saniye</li>
+      <li>Asynchronous → arka planda çalışır</li>
+      <li>Pre-Op → veri değiştirebilir</li>
+      <li>Post-Op → ID oluşmuştur</li>
+    </ul>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Kaydet Butonu 10 Saniye Sürüyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcılar veri girişinin çok yavaşladığından şikayetçi.</p>
+      <p><strong>Analiz:</strong> "Kaydet" anında çalışan bir <strong>Synchronous Plugin</strong> olabilir. Bu plugin
+        dış bir servise (örn: TC Kimlik Doğrulama) gidip cevap bekliyor olabilir.</p>
+      <p><strong>Çözüm:</strong> Plugin Trace Log'dan süreyi (Execution Time) kontrol edin. Mümkünse Asenkron'a çevirin.
+      </p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Entegrasyon Durdu"</h3>
+      <p><strong>Durum:</strong> Muhasebe programından CRM'e veri akmıyor.</p>
+      <p><strong>Analiz:</strong> API kullanıcısının şifresi değişmiş olabilir veya API limitlerine (Throttling)
+        takılmış olabilirsiniz.</p>
+      <p><strong>Çözüm:</strong> Entegrasyon loglarında <code>401 Unauthorized</code> veya <code>429</code> hatası
+        arayın.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>System Jobs:</strong> Settings > System Jobs menüsüne gidin. Status Reason = Failed olanları
+        filtreleyin. Hataya tıklayınca detayını göreceksiniz.</li>
+      <li><strong>Plugin Trace Log:</strong> Settings > Administration > System Settings altından "Enable logging to
+        plug-in trace log" ayarını "All" veya "Exception" yapın.</li>
+      <li><strong>Browser DevTools:</strong> Sorun sadece bir kullanıcıdaysa, F12 Network sekmesinden yavaş yüklenen
+        kaynağı bulun.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Pluginleriniz 2 saniyeden uzun sürmemelidir. Sürüyorsa yanlış yapıyorsunuzdur.</p>
+      <p><strong>Pro-Tip 2:</strong> "Retry" (Yeniden Deneme) mekanizması kurun. API hatası anlık olabilir, hemen pes
+        etmeyin.</p>
+      <p><strong>Pro-Tip 3:</strong> Azure Application Insights entegrasyonunu mutlaka yapın. Dynamics'in kendi
+        loglarından çok daha fazlasını (SQL sorgu süreleri, dış servis çağrıları) gösterir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Dynamics 365 deneme hesabı (Trial) açın.</li>
+      <li>Basit bir Workflow oluşturun (Örn: Müşteri oluşunca email at).</li>
+      <li>System Jobs menüsünden bu workflow'un çalışıp çalışmadığını kontrol edin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Pre-Operation ve Post-Operation farkı nedir?</summary>
+      <p>Pre-Op, veri veritabanına yazılmadan ÖNCE çalışır (Veriyi değiştirebilirsiniz). Post-Op, yazıldıktan SONRA
+        çalışır (ID oluşmuştur).</p>
+    </details>
+    <details>
+      <summary>Managed ve Unmanaged Solution farkı nedir?</summary>
+      <p>Unmanaged geliştirme ortamında kullanılır, özgürce değiştirilebilir. Managed canlı ortama (Production) atılır,
+        kilitlidir, değiştirilemez.</p>
+    </details>
+    <details>
+      <summary>Early Bound ve Late Bound nedir?</summary>
+      <p>Kod yazarken varlık (Entity) isimlerini kullanma şeklidir. Early Bound derleme zamanında hata verir (Güvenli),
+        Late Bound çalışma zamanında hata verir (Esnek).</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

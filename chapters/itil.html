@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITIL ve Servis Yönetimi - Zero to Pro</title>
+  <meta name="description" content="ITIL süreçleri, Incident, Problem, Change yönetimi ve SLA kavramları." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>ITIL ve Servis Yönetimi</h1>
+    <p class="intro">
+      IT sadece bilgisayar tamir etmek değildir; bir hizmet (Service) sunmaktır. ITIL (Information Technology
+      Infrastructure Library), bu hizmeti en iyi nasıl sunacağınızın anayasasıdır. Dünya genelinde tüm kurumsal
+      şirketler bu dili konuşur.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> "Ticket" (Bilet/Çağrı) açmayı ve kapatmayı bilir.</li>
+        <li><strong>Mid:</strong> Incident, Problem ve Change arasındaki farkı bilir. SLA sürelerine dikkat eder.</li>
+        <li><strong>Pro:</strong> Kök neden analizi (RCA) yapar, CAB (Change Advisory Board) toplantılarına katılır,
+          CMDB yönetir.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>SLA vs OLA</h3>
+    <ul>
+      <li><strong>SLA (Service Level Agreement):</strong> Müşteri ile yapılan sözleşmedir. "Şifre sıfırlama talebini 4
+        saatte çözeceğim." (Tutmazsa ceza ödenir).</li>
+      <li><strong>OLA (Operational Level Agreement):</strong> Şirket içi ekipler arası sözleşmedir. "Veritabanı ekibi,
+        sunucu ekibine 2 saatte cevap verecek."</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>ITIL'ın 3 Silahşörü</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Süreç</th>
+            <th>Amaç</th>
+            <th>Örnek</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Incident Management</strong> (Olay)</td>
+            <td>Hizmeti en kısa sürede tekrar ayağa kaldırmak. (Yangın Söndürme)</td>
+            <td>"Mail atamıyorum." -> Hemen servisi yeniden başlat.</td>
+          </tr>
+          <tr>
+            <td><strong>Problem Management</strong> (Sorun)</td>
+            <td>Olayın kök nedenini bulup tekrar etmesini önlemek. (Dedektiflik)</td>
+            <td>"Neden her Salı mail servisi duruyor?" -> Logları incele, yamayı bul.</td>
+          </tr>
+          <tr>
+            <td><strong>Change Management</strong> (Değişiklik)</td>
+            <td>Sisteme yapılacak müdahaleleri planlı ve kontrollü yapmak.</td>
+            <td>"Mail sunucusuna RAM ekleyeceğiz." -> Planla, onaya sun, uygula.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>CMDB (Configuration Management Database)</h3>
+    <p>Şirketteki tüm donanım ve yazılımların (CI - Configuration Item) haritasıdır. Hangi sunucuda hangi uygulama
+      çalışıyor? Bu sunucu kapanırsa kimler etkilenir?</p>
+
+    <h4>Incident Lifecycle</h4>
+    <pre class="mermaid">
+graph LR
+    A[New] --> B[Assigned]
+    B --> C[In Progress]
+    C --> D[Resolved]
+    D --> E[Closed]
+    C --> F[On Hold]
+    F --> C
+    </pre>
+
+    <h2>💻 Priority Calculator</h2>
+    <p>Impact ve Urgency'yi seçin, otomatik Priority hesaplanacak.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Impact (Etki):</label>
+        <select id="impact" onchange="calculatePriority()"
+          style="padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; width: 200px;">
+          <option value="1">High - Tüm şirket</option>
+          <option value="2" selected>Medium - Bir departman</option>
+          <option value="3">Low - Tek kullanıcı</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Urgency (Aciliyet):</label>
+        <select id="urgency" onchange="calculatePriority()"
+          style="padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; width: 200px;">
+          <option value="1">High - Hemen</option>
+          <option value="2" selected>Medium - Bugün</option>
+          <option value="3">Low - Bu hafta</option>
+        </select>
+      </div>
+      <div id="priorityResult"
+        style="margin-top: 20px; padding: 15px; background: #252526; border-radius: 4px; color: #4ec9b0; font-size: 18px; font-weight: 600;">
+      </div>
+    </div>
+
+    <script>
+      function calculatePriority() {
+        const impact = parseInt(document.getElementById('impact').value);
+        const urgency = parseInt(document.getElementById('urgency').value);
+        const sum = impact + urgency;
+
+        let priority, color, sla;
+        if (sum <= 3) {
+          priority = "P1 - Critical";
+          color = "#f48771";
+          sla = "1 saat";
+        } else if (sum <= 4) {
+          priority = "P2 - High";
+          color = "#f9c74f";
+          sla = "4 saat";
+        } else if (sum <= 5) {
+          priority = "P3 - Medium";
+          color = "#90be6d";
+          sla = "1 gün";
+        } else {
+          priority = "P4 - Low";
+          color = "#4ec9b0";
+          sla = "3 gün";
+        }
+
+        document.getElementById('priorityResult').innerHTML = `
+<div style="color: ${color};">Priority: ${priority}</div>
+<div style="font-size: 14px; color: #aaa; margin-top: 10px;">SLA: ${sla} içinde çözülmeli</div>
+        `;
+      }
+      document.addEventListener('DOMContentLoaded', calculatePriority);
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Yazıcı Çalışmıyor"</h3>
+      <p><strong>Incident:</strong> Kullanıcı yazdıramıyor. Hemen "Print Spooler" servisini yeniden başlattınız ve
+        düzeldi. Ticket'ı kapattınız.</p>
+      <p><strong>Problem:</strong> Ertesi gün aynı kullanıcı yine aradı. Yine başlattınız. Üçüncü gün yine aradı. Artık
+        bu bir "Problem" kaydıdır. Araştırdınız ve bozuk bir sürücü (Driver) buldunuz. Sürücüyü güncellediniz (Change).
+      </p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Plansız Değişiklik Faciası"</h3>
+      <p><strong>Durum:</strong> Bir mühendis "küçük bir ayar" değiştirdi ve tüm e-ticaret sitesi çöktü.</p>
+      <p><strong>Ders:</strong> Change Management süreci işletilseydi, bu değişiklik önce test ortamında denenecek ve
+        hata fark edilecekti.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Önceliklendirme (Priority):</strong> Her iş acil değildir. Etki (Impact) ve Aciliyet (Urgency)
+        matrisine göre öncelik belirleyin. (Tek kişi çalışamıyorsa Düşük, tüm şirket çalışamıyorsa Kritik).</li>
+      <li><strong>İletişim:</strong> Kullanıcıyı habersiz bırakmayın. "Üzerinde çalışıyoruz" demek bile hiç cevap
+        vermemekten iyidir.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> "Kapatıp açınca düzeldi" bir çözüm değildir, geçici bir yama (Workaround)'dır. Kök
+        nedeni bulana kadar rahat uyumayın.</p>
+      <p><strong>Pro-Tip 2:</strong> Değişiklik yaparken her zaman bir "Geri Dönüş Planı"nız (Rollback Plan) olsun.
+        İşler ters giderse eski haline nasıl döneceksiniz?</p>
+      <p><strong>Pro-Tip 3:</strong> Dokümantasyon angarya değildir. Çözdüğünüz bir sorunu KB (Knowledge Base) makalesi
+        yapın, bir dahaki sefere 1 saat değil 1 dakika harcarsınız.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Aşağıdakileri Incident, Problem veya Change olarak sınıflandırın:
+        <ul>
+          <li>Şifremi unuttum.</li>
+          <li>Sunucuya güvenlik yaması geçilecek.</li>
+          <li>Uygulama her gün saat 14:00'te yavaşlıyor.</li>
+        </ul>
+      </li>
+      <li>Bir "Change Request" (Değişiklik Talebi) formu tasarlayın. Hangi alanlar olmalı? (Plan, Risk, Rollback,
+        Test...)</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Incident ve Problem arasındaki fark nedir?</summary>
+      <p>Incident "Hizmeti düzelt" der (Hız odaklı), Problem "Neden bozuldu?" der (Kalite odaklı).</p>
+    </details>
+    <details>
+      <summary>CAB (Change Advisory Board) nedir?</summary>
+      <p>Kritik değişiklikleri onaylayan kuruldur. Farklı ekiplerden yöneticiler katılır ve risk analizi yapar.</p>
+    </details>
+    <details>
+      <summary>SLA ihlali (Breach) durumunda ne yaparsınız?</summary>
+      <p>Önce yöneticiye haber veririm (Escalation), sonra sorunu çözmeye odaklanırım, en son neden geciktiğimizi analiz
+        edip raporlarım.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

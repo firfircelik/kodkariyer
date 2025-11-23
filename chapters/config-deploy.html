@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konfigürasyon ve Dağıtım - Zero to Pro</title>
+  <meta name="description" content="SCCM, Intune, Windows Autopilot ve uygulama paketleme teknikleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Konfigürasyon ve Dağıtım</h1>
+    <p class="intro">
+      10.000 çalışanı olan bir şirkette, herkesin bilgisayarına tek tek Office kuramazsınız. Konfigürasyon yönetimi,
+      binlerce cihazı tek bir merkezden yönetme, güncelleme ve uygulama yükleme sanatıdır.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> "İleri > İleri > Kur" yaparak program kurabilir.</li>
+        <li><strong>Mid:</strong> SCCM/MECM üzerinden uygulama dağıtır, Windows güncellemelerini yönetir.</li>
+        <li><strong>Pro:</strong> Intune ile bulut tabanlı yönetim yapar, Autopilot ile sıfır dokunuşla (Zero Touch)
+          kurulum tasarlar, MSI paketler.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>SCCM (MECM) vs Intune</h3>
+    <ul>
+      <li><strong>SCCM (System Center Configuration Manager):</strong> Geleneksel, yerel (On-Premise) kraldır. Sunucular
+        ve ofis içindeki PC'ler için mükemmeldir.</li>
+      <li><strong>Intune (Microsoft Endpoint Manager):</strong> Modern, bulut tabanlıdır. İnternete bağlı her cihazı
+        (Mobil, Laptop) her yerden yönetir. Gelecek buradadır.</li>
+    </ul>
+
+    <h3>İmaj Dağıtımı (OS Deployment)</h3>
+    <p>Eskiden CD ile format atılırdı. Şimdi <strong>PXE Boot</strong> ile ağ üzerinden işletim sistemi kurulur.
+      <strong>Windows Autopilot</strong> ile ise cihaz kutudan çıkar, internete bağlanır ve şirket ayarlarını otomatik
+      çeker.
+    </p>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Uygulama Paketleme (Packaging)</h3>
+    <p>Bir uygulamanın kullanıcıya soru sormadan (Silent Install) kurulmasını sağlamaktır.</p>
+    <ul>
+      <li><strong>MSI (.msi):</strong> Windows Installer. Standarttır, parametreleri (Switches) bellidir
+        (<code>/qn</code>).</li>
+      <li><strong>EXE (.exe):</strong> Her üreticinin parametresi farklıdır. (<code>/S</code>, <code>/silent</code>,
+        <code>/verysilent</code>). Bulmak için <code>setup.exe /?</code> denenir.
+      </li>
+    </ul>
+
+    <h3>Patch Management (Yama Yönetimi)</h3>
+    <p>Güvenlik açıklarını kapatmak için Windows ve Office güncellemelerinin düzenli geçilmesidir. "Deployment Ring"
+      (Halka) mantığı kullanılır:</p>
+    <ol>
+      <li><strong>Test Grubu:</strong> IT ekibi (Önce biz bozulalım).</li>
+      <li><strong>Pilot Grubu:</strong> Her departmandan 3-5 kişi.</li>
+      <li><strong>Production:</strong> Tüm şirket.</li>
+    </ol>
+
+    <h4>Deployment Flow</h4>
+    <pre class="mermaid">
+graph TD
+    A[Patch Released] --> B[Test Group]
+    B --> C{Success?}
+    C -->|Yes| D[Pilot Group]
+    C -->|No| E[Fix & Retry]
+    D --> F{Success?}
+    F -->|Yes| G[Production]
+    F -->|No| E
+    </pre>
+
+    <h4>SCCM vs Intune Comparison</h4>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>SCCM</th>
+            <th>Intune</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Location</td>
+            <td>On-Premise</td>
+            <td>Cloud</td>
+          </tr>
+          <tr>
+            <td>Devices</td>
+            <td>Domain joined</td>
+            <td>Any device</td>
+          </tr>
+          <tr>
+            <td>Setup</td>
+            <td>Complex</td>
+            <td>Simple</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Chrome Güncellenmedi"</h3>
+      <p><strong>Durum:</strong> Güvenlik ekibi acil Chrome güncellemesi istedi ama 500 makinede başarısız oldu.</p>
+      <p><strong>Analiz:</strong> Chrome o sırada açıksa güncelleme başarısız olabilir. Veya diskte yer yoktur.</p>
+      <p><strong>Çözüm:</strong> SCCM loglarına (AppEnforce.log) bakın. Kurulum komutuna "Process Kill" ekleyin.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Software Center Açılmıyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı şirket portalından uygulama indiremiyor.</p>
+      <p><strong>Analiz:</strong> SCCM ajanı (CCMExec) çalışmıyor veya WMI bozuk.</p>
+      <p><strong>Çözüm:</strong> Servisi yeniden başlatın, olmazsa ajanı onarın (CCMRepair).</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Loglar (SCCM):</strong> <code>C:\Windows\CCM\Logs</code> klasörü kutsaldır.
+        <ul>
+          <li><code>AppEnforce.log</code>: Uygulama kurulum hataları.</li>
+          <li><code>WUAHandler.log</code>: Windows Update sorunları.</li>
+          <li><code>LocationServices.log</code>: Hangi sunucuya bağlıyım?</li>
+        </ul>
+      </li>
+      <li><strong>Policy Sync:</strong> Ajanın sunucuyla konuşması için "Machine Policy Retrieval" tetikleyin.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Asla bir güncellemeyi test etmeden tüm şirkete göndermeyin. Mavi ekran (BSOD)
+        verirseniz işinizden olursunuz.</p>
+      <p><strong>Pro-Tip 2:</strong> <code>psexec</code> aracı ile uzaktaki makinede SYSTEM yetkisiyle komut çalıştırıp
+        kurulumu test edebilirsiniz.</p>
+      <p><strong>Pro-Tip 3:</strong> "Reboot" (Yeniden Başlatma) bekleyen güncellemelerin bir numaralı ilacıdır.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>7-Zip programının "Silent Install" parametresini internetten bulun.</li>
+      <li>Kendi bilgisayarınızda Windows Update geçmişine bakın, en son hangi KB numaralı güncelleme yüklenmiş?</li>
+      <li>Komut satırından (CMD) bir programı kaldırmayı deneyin (<code>wmic product get name</code>).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>User Collection ve Device Collection farkı nedir?</summary>
+      <p>Device Collection bilgisayarları hedefler (Kimin kullandığı önemsiz). User Collection kullanıcıları hedefler
+        (Hangi bilgisayara oturum açarsa uygulama oraya gider).</p>
+    </details>
+    <details>
+      <summary>PXE Boot nedir?</summary>
+      <p>Preboot Execution Environment. Bilgisayarın diskten değil, ağ kartından (Network Card) açılarak sunucudan
+        kurulum dosyalarını çekmesidir.</p>
+    </details>
+    <details>
+      <summary>WSUS nedir?</summary>
+      <p>Windows Server Update Services. Microsoft güncellemelerini yerel sunucuda depolayıp dağıtan servistir (Bant
+        genişliği tasarrufu sağlar).</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

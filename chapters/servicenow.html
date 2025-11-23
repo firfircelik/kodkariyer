@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceNow ve ITSM Araçları - Zero to Pro</title>
+  <meta name="description" content="ServiceNow kullanımı, Incident/Request yönetimi, SLA takibi ve raporlama." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>ServiceNow ve ITSM Araçları</h1>
+    <p class="intro">
+      ServiceNow, IT dünyasının işletim sistemi gibidir. Dev şirketler tüm operasyonlarını (IT, İK, Müşteri Hizmetleri)
+      bu platform üzerinden yönetir. Bir destek mühendisi olarak gününüzün yarısı burada geçer.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Ticket açar, not yazar ve kapatır.</li>
+        <li><strong>Mid:</strong> Kendi Dashboard'unu oluşturur, SLA sürelerini takip eder, CMDB'den sunucu bilgilerine
+          bakar.</li>
+        <li><strong>Pro:</strong> İş akışlarını (Workflow) tasarlar, raporlama yapar, entegrasyon hatalarını çözer.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Incident vs Request</h3>
+    <ul>
+      <li><strong>Incident (INC):</strong> Bir şeyler bozuldu. (Örn: "Mail atamıyorum"). Amaç: Hızlıca düzeltmek.</li>
+      <li><strong>Request (RITM):</strong> Bir şey istiyorum. (Örn: "Yeni monitör istiyorum"). Amaç: Prosedüre uygun
+        teslim etmek.</li>
+    </ul>
+
+    <h3>Ticket Yaşam Döngüsü</h3>
+    <ol>
+      <li><strong>New:</strong> Ticket havuza düştü. Henüz kimse almadı.</li>
+      <li><strong>In Progress:</strong> Bir mühendis "Ben bakıyorum" dedi. SLA saati işliyor.</li>
+      <li><strong>On Hold:</strong> Kullanıcıdan cevap bekleniyor veya parça bekleniyor. (SLA saati durur).</li>
+      <li><strong>Resolved:</strong> Sorun çözüldü. Kullanıcı onayı bekleniyor.</li>
+      <li><strong>Closed:</strong> Kullanıcı onayladı veya süre doldu. Artık değiştirilemez.</li>
+    </ol>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>SLA Saatleri</h3>
+    <p>ServiceNow'da her ticket'ın arkasında geri sayan bir saat vardır.</p>
+    <ul>
+      <li><strong>Response SLA:</strong> Ticket'ı ne kadar sürede "In Progress"e çektin? (Örn: 15 dk).</li>
+      <li><strong>Resolution SLA:</strong> Sorunu ne kadar sürede çözdün? (Örn: 4 saat).</li>
+    </ul>
+
+    <h3>Assignment Group</h3>
+    <p>Ticket'ın hangi ekibe gideceğini belirler. (Örn: "Database Team", "Network Team"). Yanlış gruba atanan ticket,
+      çözüm süresini uzatır (Ping-pong etkisi).</p>
+
+    <h4>Ticket Lifecycle</h4>
+    <pre class="mermaid">
+graph LR
+    A[New] --> B[In Progress]
+    B --> C[On Hold]
+    C --> B
+    B --> D[Resolved]
+    D --> E[Closed]
+    </pre>
+
+    <h2>💻 SLA Calculator</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Ticket Priority:</label>
+        <select id="sno Priority"
+          style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+          <option value="1">P1 - Critical</option>
+          <option value="2">P2 - High</option>
+          <option value="3" selected>P3 - Medium</option>
+          <option value="4">P4 - Low</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Ticket Created:</label>
+        <input id="snoTime" type="datetime-local"
+          style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <button onclick="calcSLA()"
+        style="background: #0e639c; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; font-weight: 600; width: 100%;">
+        ⏰ Calculate SLA Deadline
+      </button>
+      <div id="snoResult"
+        style="margin-top: 15px; padding: 15px; background: #252526; border-radius: 4px; font-size: 14px; line-height: 1.6;">
+      </div>
+    </div>
+
+    <script>
+      document.getElementById('snoTime').value = new Date().toISOString().slice(0,16);
+      
+      function calcSLA() {
+        const priority = document.getElementById('snoPri ority').value;
+        const createdStr = document.getElementById('snoTime').value;
+        const result = document.getElementById('snoResult');
+        
+        if (!createdStr) {
+          result.innerHTML = '<span style="color: #f48771;">❌ Lütfen tarih girin!</span>';
+          return;
+        }
+        
+        const created = new Date(createdStr);
+        const slaMap = {
+          1: { response: 15, resolution: 4, name: 'P1 - Critical', color: '#f48771' },
+          2: { response: 30, resolution: 8, name: 'P2 - High', color: '#f9c74f' },
+          3: { response: 60, resolution: 24, name: 'P3 - Medium', color: '#90be6d' },
+          4: { response: 120, resolution: 72, name: 'P4 - Low', color: '#4ec9b0' }
+        };
+        
+        const sla = slaMap[priority];
+        const responseDeadline = new Date(created.getTime() + sla.response * 60000);
+        const resolutionDeadline = new Date(created.getTime() + sla.resolution * 3600000);
+        
+        result.innerHTML = `
+<div style="color: ${sla.color}; font-weight: 600; margin-bottom: 10px;">${sla.name}</div>
+<strong>Response SLA:</strong> ${responseDeadline.toLocaleString('tr-TR')}<br>
+<span style="color: #aaa; font-size: 12px;">(${sla.response} dakika içinde "In Progress" yapılmalı)</span><br><br>
+<strong>Resolution SLA:</strong> ${resolutionDeadline.toLocaleString('tr-TR')}<br>
+<span style="color: #aaa; font-size: 12px;">(${sla.resolution} saat içinde çözülmeli)</span>
+        `;
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Onay Bekleniyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı "Yeni laptop istedim, 1 haftadır gelmedi" diyor.</p>
+      <p><strong>Analiz:</strong> Ticket'a (RITM) bakın. "Approvers" sekmesinde kimin onayı bekleniyor? Muhtemelen
+        yöneticisi henüz onaylamamıştır.</p>
+      <p><strong>Çözüm:</strong> Yöneticiye hatırlatma maili gitmesini sağlayın.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "SLA Patladı (Breached)"</h3>
+      <p><strong>Durum:</strong> Ticket kırmızıya döndü.</p>
+      <p><strong>Analiz:</strong> Neden geciktik? Ticket gözden mi kaçtı, yoksa çok mu zordu? SLA ihlali, yöneticilerin
+        raporlarına yansır.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Yetki Sorunu:</strong> "Bu butonu göremiyorum" diyorsanız, ITIL rolünüz eksik olabilir.</li>
+      <li><strong>Filtreleme:</strong> Binlerce ticket arasında kaybolmayın. "Assigned to = me" ve "Active = true"
+        filtrelerini kaydedin.</li>
+      <li><strong>Worknotes vs Comments:</strong> "Worknotes" sadece IT ekibi içindir (Sarı). "Comments" kullanıcıya
+        gider (Gri). Kullanıcıya "Bu adam çok bilgisiz" yazmayın!</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Şablon (Template) kullanın. "Şifre Sıfırlama" gibi standart işler için tek tıkla
+        ticket doldurun.</p>
+      <p><strong>Pro-Tip 2:</strong> Ticket'ı kapatırken "Çözüm Notu"nu (Resolution Notes) detaylı yazın. İleride aynı
+        sorun gelirse KB makalesi olur.</p>
+      <p><strong>Pro-Tip 3:</strong> "Watch List"e kendinizi eklerseniz, başkasının ticket'ındaki güncellemelerden
+        haberdar olursunuz.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>ServiceNow Developer sitesinden ücretsiz bir "Personal Developer Instance" (PDI) alın.</li>
+      <li>Kendinize bir Incident açın, önceliğini (Priority) değiştirin ve kapatın.</li>
+      <li>"My Open Incidents" adında bir rapor oluşturup ana sayfanıza (Dashboard) ekleyin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>CMDB nedir ve neden önemlidir?</summary>
+      <p>Configuration Management Database. Şirketteki tüm cihazların ve ilişkilerinin haritasıdır. "Bu sunucuyu
+        kapatırsam hangi servisler durur?" sorusunun cevabıdır.</p>
+    </details>
+    <details>
+      <summary>Business Rule nedir?</summary>
+      <p>Sunucu tarafında çalışan otomasyon kodudur. (Örn: Ticket P1 olunca otomatik olarak yöneticiye mail at).</p>
+    </details>
+    <details>
+      <summary>Client Script nedir?</summary>
+      <p>Tarayıcı tarafında çalışan koddur. (Örn: Kategori "Yazılım" seçilince "Yazılım Adı" alanını zorunlu yap).</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

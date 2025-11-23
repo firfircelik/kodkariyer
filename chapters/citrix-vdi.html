@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citrix ve VDI Teknolojileri - Zero to Pro</title>
+  <meta name="description" content="Sanal Masaüstü (VDI), Citrix mimarisi, ICA protokolü ve sorun giderme." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Citrix ve VDI Teknolojileri</h1>
+    <p class="intro">
+      VDI (Virtual Desktop Infrastructure), masaüstünüzü cebinize koyar. Bilgisayarınız bozulsa, çalınsa veya yansa
+      bile, başka bir cihazdan giriş yapıp kaldığınız yerden devam edersiniz. Çünkü "bilgisayarınız" aslında veri
+      merkezindeki bir sunucuda çalışıyordur.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Citrix Workspace uygulamasını kurup giriş yapabilir.</li>
+        <li><strong>Mid:</strong> Citrix Director kullanarak kullanıcı oturumlarını (Session) yönetir, resetler.</li>
+        <li><strong>Pro:</strong> NetScaler, StoreFront, Delivery Controller mimarisini bilir. FSLogix profil
+          sorunlarını çözer. Master Image günceller.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>VDI Nedir?</h3>
+    <p>Kullanıcının işletim sisteminin (Windows 10/11) sunucu üzerinde sanal olarak çalıştırılması ve görüntüsünün
+      kullanıcıya aktarılmasıdır.</p>
+
+    <h3>Citrix Mimarisi</h3>
+    <ul>
+      <li><strong>Citrix Workspace App (Receiver):</strong> Kullanıcının bilgisayarına kurulan istemci yazılımı.</li>
+      <li><strong>StoreFront:</strong> Kullanıcının uygulamaları gördüğü "App Store" web sitesi.</li>
+      <li><strong>Delivery Controller (DDC):</strong> Beyin. Hangi kullanıcının hangi sunucuya gideceğine karar verir.
+      </li>
+      <li><strong>VDA (Virtual Delivery Agent):</strong> Sanal makinenin içine kurulan ajan. Görüntüyü sıkıştırıp
+        kullanıcıya gönderir.</li>
+      <li><strong>NetScaler (ADC):</strong> Kapıdaki güvenlik görevlisi. Dış dünyadan gelen bağlantıları karşılar ve yük
+        dağıtır.</li>
+    </ul>
+
+    <h3>ICA Protokolü</h3>
+    <p>Citrix'in sırrı. Ekran görüntüsünü değil, sadece değişen pikselleri, klavye ve mouse hareketlerini taşır. Bu
+      sayede çok düşük internet hızlarında bile çalışır.</p>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Profil Yönetimi (FSLogix)</h3>
+    <p>VDI ortamlarında kullanıcı her gün farklı bir sanal makineye düşebilir. Peki masaüstü dosyaları, Outlook ayarları
+      nasıl peşinden gelir? <strong>FSLogix</strong> sayesinde. Kullanıcının profili bir sanal disk (VHD) içinde tutulur
+      ve kullanıcı hangi makineye giderse o disk oraya "takılır" (Mount).</p>
+
+    <h3>MCS vs PVS</h3>
+    <p>Sanal makinelerin nasıl oluşturulduğuyla ilgilidir.</p>
+    <ul>
+      <li><strong>MCS (Machine Creation Services):</strong> Diski kopyalar. Yönetimi kolaydır.</li>
+      <li><strong>PVS (Provisioning Services):</strong> Diski ağ üzerinden (Network Boot) okutur. Tek bir imajı binlerce
+        makine aynı anda kullanır. Güncellemesi saniyeler sürer.</li>
+    </ul>
+
+    <h4>Citrix VDI Architecture</h4>
+    <pre class="mermaid">
+graph LR
+    A[User Device] --> B[Workspace App]
+    B --> C[NetScaler/Gateway]
+    C --> D[StoreFront]
+    D --> E[Delivery Controller]
+    E --> F[VDA on VM]
+    F --> G[User Session]
+    </pre>
+
+    <h2>💻 VDI Session Troubleshooter</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <h4 style="margin: 0 0 15px 0; color: #4ec9b0;">Semptom Seçin</h4>
+      <select id="vdiSymptom" onchange="diagnoseVDI()"
+        style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; margin-bottom: 15px;">
+        <option value="">Sorun seçin...</option>
+        <option value="1">🔴 Uygulama açılmıyor</option>
+        <option value="2">🐌 Ekran çok yavaş / donuyor</option>
+        <option value="3">🔌 Bağlantı kopuyor</option>
+        <option value="4">📁 Profil yüklenmiyor / Geçici profil</option>
+        <option value="5">🖨️ Yazıcı çalışmıyor</option>
+      </select>
+      <div id="vdiDiagnosis"
+        style="background: #252526; padding: 15px; border-radius: 4px; min-height: 120px; color: #d4d4d4; font-size: 13px; line-height: 1.6;">
+      </div>
+    </div>
+
+    <script>
+      function diagnoseVDI() {
+        const symptom = document.getElementById('vdiSymptom').value;
+        const diagnosis = document.getElementById('vdiDiagnosis');
+
+        const solutions = {
+          1: `<strong>🔴 Uygulama Açılmıyor</strong><br><br>
+<strong>Olası Nedenler:</strong><br>
+• VDA servisi çökmüş<br>
+• Askıda kalmış (hung) session var<br>
+• Lisans problemi<br><br>
+<strong>Çözüm Adımları:</strong><br>
+1. Citrix Director'dan kullanıcının sessionlarını kontrol et<br>
+2. Askıda kalan sessionları "Logoff" yap<br>
+3. VDA Registration kontrol et (Unregistered olabilir)<br>
+4. Kullanıcıya yeni sunucu ata (Maintenance mode kontrolü)`,
+
+          2: `<strong>🐌 Ekran Yavaş / Donuyor</strong><br><br>
+<strong>Olası Nedenler:</strong><br>
+• Yüksek network latency<br>
+• Sunucu CPU/RAM %100<br>
+• ICA bandwidth kısıtlı<br><br>
+<strong>Kontrol Et:</strong><br>
+1. Director → Session → "ICA RTT" değerine bak<br>
+2. ICA RTT > 300ms ise network sorunu<br>
+3. CPU Usage kontrol et (Task Manager on VDA)<br>
+4. Kullanıcının Display Quality ayarını düşür (High → Medium)`,
+
+          3: `<strong>🔌 Bağlantı Kopuyor</strong><br><br>
+<strong>Olası Nedenler:</strong><br>
+• Session Timeout ayarı kısa<br>
+• Network instabil<br>
+• NetScaler health check fail<br><br>
+<strong>Çözüm:</strong><br>
+1. Session Reliability aktif mi kontrol et<br>
+2. Session Timeout süresini artır (GPO)<br>
+3. NetScaler gateway aktif connection limiti kontrol et<br>
+4. Kullanıcının internet bağlantısını test ettir`,
+
+          4: `<strong>📁 Profil Problemi</strong><br><br>
+<strong>Olası Nedenler:</strong><br>
+• FSLogix VHD kilitli kalmış<br>
+• Profile path erişilemiyor<br>
+• Disk dolu<br><br>
+<strong>Çözüm:</strong><br>
+1. Profile path kontrol et (\\\\server\\profiles\\user)<br>
+2. VHD dosyası başka sessionda açık mı? (Logoff tüm sessionlar)<br>
+3. Disk space kontrol et<br>
+4. Gerekirse profil VHD'yi başka sunucuya kopyala`,
+
+          5: `<strong>🖨️ Yazıcı Çalışmıyor</strong><br><br>
+<strong>Olası Nedenler:</strong><br>
+• Printer mapping politikası devre dışı<br>
+• Citrix Universal Printer driver eksik<br>
+• Client printer redirect kapalı<br><br>
+<strong>Çözüm:</strong><br>
+1. GPO: Auto-create client printers = Enabled<br>
+2. VDA'da Citrix Universal Print Server kurulu mu?<br>
+3. Workspace App → Preferences → Printers → Enable<br>
+4. Test: Yerel yazıcıyı default yap ve tekrar dene`
+        };
+
+        diagnosis.innerHTML = solutions[symptom] || '<span style="color: #888;">Bir sorun seçin...</span>';
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Uygulama Açılmıyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı ikona tıklıyor, "Connecting" diyor ve kayboluyor.</p>
+      <p><strong>Analiz:</strong> VDA servisi o sunucuda çökmüş olabilir. Veya kullanıcının askıda kalmış (Hung) bir
+        oturumu vardır.</p>
+      <p><strong>Çözüm:</strong> Citrix Director'dan kullanıcının oturumunu bulup "Logoff" yapın.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Ekran Çok Yavaş / Donuyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı yazı yazıyor, harfler 3 saniye sonra geliyor.</p>
+      <p><strong>Analiz:</strong> Yüksek Latency (Gecikme). Kullanıcının internet bağlantısı kötü olabilir veya sunucu
+        CPU'su %100'dür.</p>
+      <p><strong>Çözüm:</strong> Director'dan "RTT" (Round Trip Time) ve "ICA RTT" değerlerine bakın. ICA RTT yüksekse
+        sorun ağdadır.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Workspace Reset:</strong> Çoğu istemci sorunu, Workspace App > Advanced Preferences > Reset Citrix
+        Workspace ile çözülür.</li>
+      <li><strong>VDA Registration:</strong> Sunucular "Unregistered" durumundaysa kimse bağlanamaz. DDC ile
+        iletişimleri kopmuştur.</li>
+      <li><strong>Maintenance Mode:</strong> Sunucu bakım modundaysa yeni kullanıcı kabul etmez.</li>
+      <li><strong>Profil Sorunları:</strong> Kullanıcı "Geçici Profil" (Temp Profile) ile açıldıysa, FSLogix diski
+        kilitli kalmış olabilir.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Kullanıcının ne gördüğünü anlamak için "Shadow" özelliğini kullanın. (Kullanıcıdan
+        onay ister).</p>
+      <p><strong>Pro-Tip 2:</strong> "CTRL+ALT+DEL" VDI içinde çalışmaz (Kendi PC'nizi kilitler). "CTRL+F1" kullanın.
+      </p>
+      <p><strong>Pro-Tip 3:</strong> Yazıcı sorunları VDI'ın baş belasıdır. "Citrix Universal Printer" sürücüsü hayat
+        kurtarır.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Bilgisayarınıza Citrix Workspace App kurun.</li>
+      <li>Citrix Director simülasyonlarına (varsa) veya videolarına göz atın. Bir oturumu nasıl sonlandıracağınızı
+        öğrenin.</li>
+      <li>"Golden Image" kavramını araştırın. Neden her makineye tek tek Windows kurmuyoruz?</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>VDI ve DaaS arasındaki fark nedir?</summary>
+      <p>VDI'da sunucuları siz yönetirsiniz. DaaS (Desktop as a Service) ise bulut tabanlıdır (örn: Azure Virtual
+        Desktop), altyapıyı sağlayıcı yönetir.</p>
+    </details>
+    <details>
+      <summary>Session Reliability nedir?</summary>
+      <p>İnternet kısa süreliğine kopsa bile ekranı dondurarak oturumun kapanmasını önleyen teknolojidir.</p>
+    </details>
+    <details>
+      <summary>Roaming Profile ile Local Profile farkı nedir?</summary>
+      <p>Local sadece o makinede kalır. Roaming sunucuda saklanır ve kullanıcıyı takip eder.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

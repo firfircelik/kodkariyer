@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kimlik ve Erişim Yönetimi (IAM) - Zero to Pro</title>
+  <meta name="description" content="IAM, SSO, MFA, SAML, OIDC ve yetkilendirme modelleri." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Kimlik ve Erişim Yönetimi (IAM)</h1>
+    <p class="intro">
+      Dijital dünyanın kapı bekçisi IAM'dir. "Sen kimsin?" (Authentication) ve "Burada ne işin var?" (Authorization)
+      sorularını sorar. Şirket verilerini koruyan ilk ve en önemli savunma hattıdır.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Şifre sıfırlamayı ve hesap kilidini açmayı (Unlock) bilir.</li>
+        <li><strong>Mid:</strong> Active Directory gruplarını yönetir, MFA sorunlarını çözer.</li>
+        <li><strong>Pro:</strong> SSO (Single Sign-On) entegrasyonlarını (SAML/OIDC) kurar, RBAC (Role Based Access
+          Control) mimarisi tasarlar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>AuthN vs AuthZ</h3>
+    <ul>
+      <li><strong>Authentication (Kimlik Doğrulama):</strong> Kimsin? (Örn: Pasaport kontrolü). Şifre, Parmak izi, Yüz
+        tanıma.</li>
+      <li><strong>Authorization (Yetkilendirme):</strong> Neye iznin var? (Örn: Uçak bileti). Dosya okuma, Yönetici
+        paneline girme.</li>
+    </ul>
+
+    <h3>MFA (Multi-Factor Authentication)</h3>
+    <p>Sadece şifre yetmez. 3 faktörden en az 2'si gerekir:</p>
+    <ol>
+      <li><strong>Bildigin bir şey:</strong> Şifre.</li>
+      <li><strong>Sahip olduğun bir şey:</strong> Telefon (SMS/Authenticator).</li>
+      <li><strong>Sen olan bir şey:</strong> Parmak izi (Biyometrik).</li>
+    </ol>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>SSO (Single Sign-On)</h3>
+    <p>Bir kere giriş yap, her yere gir. Google ile giriş yapıp YouTube'a, Gmail'e şifresiz girmek gibidir.</p>
+    <ul>
+      <li><strong>Identity Provider (IdP):</strong> Kimliği doğrulayan yer (Örn: Okta, Azure AD, Google).</li>
+      <li><strong>Service Provider (SP):</strong> Hizmeti veren yer (Örn: Salesforce, Slack, Zoom).</li>
+    </ul>
+
+    <h3>Protokoller: SAML vs OIDC</h3>
+    <ul>
+      <li><strong>SAML (Security Assertion Markup Language):</strong> XML tabanlıdır. Eski ama kurumsal standarttır.
+      </li>
+      <li><strong>OIDC (OpenID Connect):</strong> JSON (JWT) tabanlıdır. Modern, mobil uyumlu ve hafiftir. (OAuth 2.0
+        üzerine kuruludur).</li>
+    </ul>
+
+    <h4>SSO Authentication Flow</h4>
+    <pre class="mermaid">
+sequenceDiagram
+    participant User
+    participant SP as Service Provider
+    participant IdP as Identity Provider
+    User->>SP: Login Request
+    SP->>IdP: SAML Request
+    IdP->>User: Login Page
+    User->>IdP: Enter Password
+    IdP->>SP: SAML Response
+    SP->>User: Access Granted!
+    </pre>
+
+    <h2>💻 SAML Decoder Tool</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <textarea id="samlIn" placeholder="Paste Base64 SAML assertion..."
+        style="width: 100%; height: 80px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 10px; font-family: monospace; border-radius: 4px; font-size: 12px;"></textarea>
+      <button onclick="decSAML()"
+        style="background: #0e639c; color: white; border: none; padding: 8px 16px; margin-top: 10px; cursor: pointer; border-radius: 4px; font-weight: 600;">🔓
+        Decode</button>
+      <pre id="samlOut"
+        style="margin-top: 15px; background: #252526; color: #4ec9b0; padding: 15px; border-radius: 4px; min-height: 80px; overflow-x: auto; font-size: 11px; white-space: pre-wrap;"></pre>
+    </div>
+    <script>
+      function decSAML() {
+        try {
+          const dec = atob(document.getElementById('samlIn').value);
+          document.getElementById('samlOut').textContent = dec;
+        } catch (e) {
+          document.getElementById('samlOut').innerHTML = '<span style="color: #f48771;">❌ Geçersiz Base64</span>';
+        }
+      }
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "SSO Çalışmıyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı uygulamaya girerken "400 Bad Request" alıyor.</p>
+      <p><strong>Analiz:</strong> Sertifika süresi dolmuş olabilir veya kullanıcının saati (Time Skew) sunucuyla
+        uyuşmuyordur.</p>
+      <p><strong>Çözüm:</strong> IdP loglarına bakın. SAML Tracer eklentisi ile trafiği izleyin.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "MFA Bildirimi Gelmiyor"</h3>
+      <p><strong>Durum:</strong> Kullanıcı şifreyi giriyor ama telefona onay gelmiyor.</p>
+      <p><strong>Analiz:</strong> Telefon internete bağlı olmayabilir veya "Rahatsız Etmeyin" modundadır. Bazen de SMS
+        servisi çökebilir.</p>
+      <p><strong>Çözüm:</strong> Alternatif yöntem (OTP Kodu) kullanmasını isteyin.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Hesap Durumu:</strong> Kullanıcı "Giremiyorum" diyorsa, önce AD'den hesabın "Locked" veya "Disabled"
+        olup olmadığına bakın.</li>
+      <li><strong>Grup Üyeliği:</strong> "Klasöre erişemiyorum" diyorsa, doğru güvenlik grubunda (Security Group) olup
+        olmadığını kontrol edin. Gruba ekledikten sonra oturumu kapatıp açması (Logoff/Login) gerekir.</li>
+      <li><strong>Tarayıcı Önbelleği:</strong> SSO sorunlarında "Gizli Sekme" (Incognito) hayat kurtarır. Sorun
+        çerezlerdeyse gizli sekmede çalışır.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> "Least Privilege" (En Az Yetki) prensibine uyun. Kimseye ihtiyacından fazla yetki
+        vermeyin. Stajyere Domain Admin yetkisi vermeyin!</p>
+      <p><strong>Pro-Tip 2:</strong> Asla şifre paylaşmayın. "Ortak hesap" (Shared Account) güvenlik açığıdır. Herkesin
+        kendi hesabı olmalı.</p>
+      <p><strong>Pro-Tip 3:</strong> Conditional Access (Koşullu Erişim) kuralları koyun. "Şirket dışından giriyorsa
+        mutlaka MFA sorsun" gibi.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li><a href="https://jwt.io" target="_blank">jwt.io</a> sitesine gidin ve örnek bir JWT token'ın içindeki
+        bilgileri (Claims) inceleyin.</li>
+      <li>Tarayıcınıza "SAML Tracer" eklentisini kurun ve bir SSO giriş işlemini kaydedip inceleyin.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Authentication ve Authorization farkı nedir?</summary>
+      <p>AuthN kimlik doğrular (Kimsin?), AuthZ yetki verir (Ne yapabilirsin?).</p>
+    </details>
+    <details>
+      <summary>OAuth 2.0 nedir?</summary>
+      <p>Bir yetkilendirme (Authorization) protokolüdür. "Facebook ile Giriş Yap" dediğinizde şifrenizi vermeden
+        Facebook'taki profilinize erişim izni verirsiniz.</p>
+    </details>
+    <details>
+      <summary>Brute Force saldırısı nedir?</summary>
+      <p>Deneme-yanılma yoluyla şifre kırma saldırısıdır. Hesabı kilitleyerek (Account Lockout) önlenir.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

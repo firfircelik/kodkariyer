@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API ve Web Servisleri - Zero to Pro</title>
+  <meta name="description" content="REST API, SOAP, HTTP metodları, durum kodları ve Postman kullanımı." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>API ve Web Servisleri</h1>
+    <p class="intro">
+      API (Application Programming Interface), dijital dünyanın garsonudur. Siz menüden (Uygulama) bir yemek seçersiniz,
+      garson (API) mutfağa (Sunucu) iletir ve yemeği size getirir. Modern uygulamaların %99'u API'ler üzerinden konuşur.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> API'nin ne olduğunu bilir, tarayıcıda bir URL'e gitmenin GET isteği olduğunu anlar.
+        </li>
+        <li><strong>Mid:</strong> HTTP Metodlarını (GET, POST) ve Durum Kodlarını (200, 404, 500) bilir. Postman
+          kullanabilir.</li>
+        <li><strong>Pro:</strong> REST ve SOAP farkını bilir, Authentication (OAuth, Token) sorunlarını çözer, API
+          dokümantasyonu (Swagger) okur.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>REST vs SOAP</h3>
+    <ul>
+      <li><strong>REST (Representational State Transfer):</strong> Modern, hafif ve esnektir. Genelde JSON kullanır.
+        İnternetin %90'ı bunu kullanır.</li>
+      <li><strong>SOAP (Simple Object Access Protocol):</strong> Eski, kurumsal ve katıdır. Sadece XML kullanır.
+        Bankalar ve devlet kurumlarında hala yaygındır.</li>
+    </ul>
+
+    <h3>HTTP İstek Döngüsü (Request/Response)</h3>
+    <p>İstemci (Client) bir İstek (Request) gönderir, Sunucu (Server) bir Yanıt (Response) döner.</p>
+
+    <h4>HTTP Request/Response Flow</h4>
+    <pre class="mermaid">
+sequenceDiagram
+    participant C as Client (Tarayıcı/App)
+    participant S as Server (API)
+    C->>S: HTTP Request<br/>GET /api/users/1<br/>Headers: Auth Token
+    Note over S: İşlem yapılıyor...
+    S->>C: HTTP Response<br/>Status: 200 OK<br/>Body: {"name": "Ali"}
+    </pre>
+
+    <h2>💻 API Tester Playground</h2>
+    <p>Basit bir API request simülatörü. URL, method ve headers girin.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Method:</label>
+        <select id="apiMethod"
+          style="padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; width: 150px;">
+          <option>GET</option>
+          <option>POST</option>
+          <option>PUT</option>
+          <option>DELETE</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">URL:</label>
+        <input id="apiUrl" type="text" value="https://jsonplaceholder.typicode.com/users/1"
+          style="width: 100%; padding: 10px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px; font-family: monospace;">
+      </div>
+      <button onclick="testAPI()"
+        style="background: #0e639c; color: white; border: none; padding: 8px 16px; cursor: pointer; border-radius: 4px; font-weight: 600;">
+        🚀 Send Request
+      </button>
+      <div id="apiResponse"
+        style="margin-top: 20px; background: #252526; color: #d4d4d4; padding: 15px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 13px; min-height: 150px; white-space: pre-wrap; overflow-x: auto;">
+        Sonuç burada görünecek...
+      </div>
+    </div>
+
+    <script>
+      async function testAPI() {
+        const method = document.getElementById('apiMethod').value;
+        const url = document.getElementById('apiUrl').value;
+        const output = document.getElementById('apiResponse');
+
+        output.textContent = '⏳ İstek gönderiliyor...';
+
+        try {
+          const response = await fetch(url, { method: method });
+          const data = await response.json();
+
+          let result = `Status: ${response.status} ${response.statusText}\n`;
+          result += `Content-Type: ${response.headers.get('content-type')}\n\n`;
+          result += `Response Body:\n${JSON.stringify(data, null, 2)}`;
+
+          output.textContent = result;
+        } catch (error) {
+          output.innerHTML = `<span style="color: #f48771;">❌ Hata: ${error.message}</span>`;
+        }
+      }
+    </script>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>HTTP Metodları (Verbs)</h3>
+    <ul>
+      <li><strong>GET:</strong> Veri getir (Okuma). <code>GET /users</code></li>
+      <li><strong>POST:</strong> Yeni veri oluştur (Yazma). <code>POST /users</code></li>
+      <li><strong>PUT:</strong> Veriyi tamamen güncelle. <code>PUT /users/1</code></li>
+      <li><strong>PATCH:</strong> Veriyi kısmi güncelle. <code>PATCH /users/1</code></li>
+      <li><strong>DELETE:</strong> Veriyi sil. <code>DELETE /users/1</code></li>
+    </ul>
+
+    <h3>HTTP Durum Kodları (Status Codes)</h3>
+    <p>Sunucunun cevabının "Ruh Halidir".</p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Kod</th>
+            <th>Anlamı</th>
+            <th>Açıklama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>200</td>
+            <td>OK</td>
+            <td>Başarılı. Her şey yolunda.</td>
+          </tr>
+          <tr>
+            <td>201</td>
+            <td>Created</td>
+            <td>Başarılı ve yeni bir kayıt oluşturuldu.</td>
+          </tr>
+          <tr>
+            <td>400</td>
+            <td>Bad Request</td>
+            <td>Hatalı İstek. Eksik parametre veya bozuk format. (Senin hatan)</td>
+          </tr>
+          <tr>
+            <td>401</td>
+            <td>Unauthorized</td>
+            <td>Kimliksiz. Giriş yapmamışsın veya Token geçersiz.</td>
+          </tr>
+          <tr>
+            <td>403</td>
+            <td>Forbidden</td>
+            <td>Yasaklı. Giriş yapmışsın ama yetkin yok.</td>
+          </tr>
+          <tr>
+            <td>404</td>
+            <td>Not Found</td>
+            <td>Bulunamadı. URL yanlış veya kaynak silinmiş.</td>
+          </tr>
+          <tr>
+            <td>500</td>
+            <td>Internal Server Error</td>
+            <td>Sunucu Hatası. Kod patladı, veritabanı çöktü. (Onların hatası)</td>
+          </tr>
+          <tr>
+            <td>503</td>
+            <td>Service Unavailable</td>
+            <td>Hizmet Kullanılamıyor. Sunucu bakımda veya aşırı yüklü.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Mobilde Giriş Yapamıyorum"</h3>
+      <p><strong>Durum:</strong> Kullanıcı "Giriş" butonuna basıyor, kırmızı bir hata alıyor.</p>
+      <p><strong>Analiz:</strong> API <code>401 Unauthorized</code> dönüyor olabilir. Şifre yanlış veya Token süresi
+        dolmuş.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Formu Kaydederken Hata"</h3>
+      <p><strong>Durum:</strong> Kullanıcı formu doldurup gönderiyor, "Bir hata oluştu" diyor.</p>
+      <p><strong>Analiz:</strong> API <code>400 Bad Request</code> dönüyor olabilir. Zorunlu bir alanı boş bırakmış veya
+        tarih formatını yanlış girmiş olabilir. Payload'ı (giden veriyi) kontrol et.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>URL Kontrolü:</strong> Adres doğru mu? <code>http</code> vs <code>https</code> farkı var mı?</li>
+      <li><strong>Method Kontrolü:</strong> <code>POST</code> atman gereken yere <code>GET</code> mi atıyorsun?</li>
+      <li><strong>Header Kontrolü:</strong> <code>Content-Type: application/json</code> ekledin mi? Token'ı
+        <code>Authorization: Bearer ...</code> formatında verdin mi?
+      </li>
+      <li><strong>Body Kontrolü:</strong> JSON formatın geçerli mi? (Virgül hatası çok olur).</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Postman kullanmayı öğrenin. API test etmenin standart aracıdır.</p>
+      <p><strong>Pro-Tip 2:</strong> Tarayıcıdaki F12 > Network sekmesi en iyi dostunuzdur. Giden isteği ve gelen cevabı
+        orada görebilirsiniz.</p>
+      <p><strong>Pro-Tip 3:</strong> API dokümantasyonu (Swagger/OpenAPI) yoksa, geliştirici ile konuşun. Tahmin
+        yürüterek API entegrasyonu yapılmaz.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>Tarayıcınızda F12 Network sekmesini açın ve bu sayfayı yenileyin. <code>api.html</code> isteğini bulun ve
+        Status Code'una bakın.</li>
+      <li>Halka açık bir API'ye (örn: <code>https://jsonplaceholder.typicode.com/todos/1</code>) tarayıcıdan gidin ve
+        dönen JSON'ı inceleyin.</li>
+      <li>Postman indirip aynı adrese bir GET isteği atın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>PUT ve PATCH arasındaki fark nedir?</summary>
+      <p>PUT kaynağın tamamını değiştirir (üzerine yazar). PATCH sadece değişen kısımları günceller.</p>
+    </details>
+    <details>
+      <summary>401 ve 403 arasındaki fark nedir?</summary>
+      <p>401 "Kimsin?" (Kimlik doğrulama eksik), 403 "Tanıyorum ama yetkin yok" (Yetkilendirme eksik) demektir.</p>
+    </details>
+    <details>
+      <summary>Stateless (Durumsuz) ne demektir?</summary>
+      <p>REST API'ler stateless'tır. Sunucu, istemcinin önceki isteklerini hatırlamaz. Her istek kendi kimliğini (Token)
+        taşımalıdır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-json.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

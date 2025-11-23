@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokümantasyon ve Yazım - Zero to Pro</title>
+  <meta name="description"
+    content="Teknik dokümantasyon, KB makalesi yazımı, Runbook hazırlama ve Markdown kullanımı." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Dokümantasyon ve Yazım</h1>
+    <p class="intro">
+      "Söz uçar, yazı kalır." IT dünyasında ise "Yazılmamışsa, yapılmamıştır." Dokümantasyon, bir mühendisin kendinden
+      sonra geleceklere bıraktığı mirastır. İyi bir dokümantasyon, gece 3'te sizi aramamalarını sağlar.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> Word belgesine not alır.</li>
+        <li><strong>Mid:</strong> Confluence üzerinde KB (Knowledge Base) makalesi yazar, ekran görüntüleri ekler.</li>
+        <li><strong>Pro:</strong> Markdown dilini akıcı kullanır, Runbook (Talimatname) ve RCA (Kök Neden Analizi)
+          raporları hazırlar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Doküman Türleri</h3>
+    <ul>
+      <li><strong>KB (Knowledge Base) Article:</strong> Son kullanıcı veya L1 destek için çözüm rehberi. (Örn: "VPN
+        Nasıl Kurulur?").</li>
+      <li><strong>Runbook (Playbook):</strong> Operasyonel süreçler için adım adım talimatlar. (Örn: "Sunucu Çökerse
+        Yapılacaklar").</li>
+      <li><strong>RCA (Root Cause Analysis):</strong> Bir kriz sonrası yazılan detaylı teknik rapor. (Örn: "12 Kasım
+        Kesintisi Neden Oldu?").</li>
+    </ul>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>Markdown Dili</h3>
+    <p>Teknik dokümantasyonun standart dilidir. Basit, hızlı ve her yerde (GitHub, Jira, Slack) çalışır.</p>
+    <pre><code class="language-markdown"># Başlık 1
+## Başlık 2
+**Kalın Yazı**
+*İtalik Yazı*
+- Liste maddesi
+[Link](https://google.com)
+`Kod bloğu`</code></pre>
+
+    <h3>Etkili Yazım Teknikleri</h3>
+    <ul>
+      <li><strong>Kısa ve Öz:</strong> Kimse roman okumak istemez. Madde işaretleri (Bullet points) kullanın.</li>
+      <li><strong>Hedef Kitle:</strong> Kime yazıyorsunuz? Son kullanıcıya "DNS Flush yap" demeyin, "Bilgisayarı kapat
+        aç" deyin. Mühendise ise komutu verin.</li>
+      <li><strong>Görselleştirme:</strong> Bir ekran görüntüsü bin kelimeye bedeldir. Ama hassas verileri (Şifre, IP)
+        mutlaka sansürleyin.</li>
+    </ul>
+
+    <h2>💻 Markdown Live Preview</h2>
+    <p>Solda Markdown yaz, sağda render edilmiş haliyle görün.</p>
+
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div>
+          <label style="color: #aaa; display: block; margin-bottom: 8px; font-weight: 600;">Markdown Input:</label>
+          <textarea id="mdInput" oninput="renderMarkdown()"
+            style="width: 100%; height: 300px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; padding: 15px; font-family: 'Consolas', monospace; font-size: 13px; border-radius: 4px; resize: vertical;"># Başlık
+
+## Alt Başlık
+
+**Kalın yazı** ve *italik yazı*
+
+- Liste maddesi 1
+- Liste maddesi 2
+
+[Google'a Git](https://google.com)
+
+`kod bloğu`
+
+```javascript
+console.log("Hello!");
+```</textarea>
+        </div>
+        <div>
+          <label style="color: #aaa; display: block; margin-bottom: 8px; font-weight: 600;">Preview:</label>
+          <div id="mdPreview"
+            style="background: #ffffff; color: #000; padding: 15px; border-radius: 4px; min-height: 300px; overflow-y: auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+      function renderMarkdown() {
+        const input = document.getElementById('mdInput').value;
+        const preview = document.getElementById('mdPreview');
+        try {
+          preview.innerHTML = marked.parse(input);
+        } catch (e) {
+          preview.innerHTML = '<p style="color: red;">Markdown hatası</p>';
+        }
+      }
+      // Initial render
+      document.addEventListener('DOMContentLoaded', renderMarkdown);
+    </script>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Yeni Başlayan Mühendis"</h3>
+      <p><strong>Durum:</strong> Ekibe yeni biri katıldı ve sürekli size soru soruyor.</p>
+      <p><strong>Çözüm:</strong> Ona cevap vermek yerine, cevabı bir dokümana yazın ve linkini atın. Bir dahaki sefere
+        sormaz, okur. (Self-Service).</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Eski Doküman Tuzağı"</h3>
+      <p><strong>Durum:</strong> Bir dokümanı takip ettiniz ama komutlar çalışmadı çünkü sistem değişmiş.</p>
+      <p><strong>Ders:</strong> Güncel olmayan doküman, hiç olmayan dokümandan kötüdür. Dokümanlarınızı "Yaşayan Belge"
+        (Living Document) olarak görün ve sürekli güncelleyin.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Başlık Seçimi:</strong> "Hata" diye başlık atmayın. "Outlook 503 Hatası Çözümü" gibi aranabilir
+        başlıklar kullanın.</li>
+      <li><strong>Adım Adım:</strong> Hiçbir adımı atlamayın. "Ayarları yapın" demeyin, "Ayarlar menüsüne gidin, Ağ
+        sekmesine tıklayın..." deyin.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> Dokümanı yazdıktan sonra, konuyu hiç bilmeyen birine okutun ve uygulamasını
+        isteyin. Yapabiliyorsa olmuştur.</p>
+      <p><strong>Pro-Tip 2:</strong> Şablon (Template) kullanın. Her RCA veya KB aynı formatta olursa okunması
+        kolaylaşır.</p>
+      <p><strong>Pro-Tip 3:</strong> Versiyon kontrolü yapın. Kimin neyi değiştirdiğini bilmek önemlidir.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li>"Bilgisayarda Ekran Görüntüsü Nasıl Alınır?" konulu, görseller içeren bir rehber hazırlayın.</li>
+      <li>Bu sayfadaki herhangi bir metni Markdown formatına çevirin.</li>
+      <li>Bir RCA raporu taslağı oluşturun (Olay Özeti, Etki, Kök Neden, Çözüm, Önleyici Faaliyetler).</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>Neden dokümantasyon yazmalıyız?</summary>
+      <p>Bilgi paylaşımı, eğitim süresini kısaltma, hataları azaltma ve standartlaşma için.</p>
+    </details>
+    <details>
+      <summary>Bus Factor (Otobüs Faktörü) nedir?</summary>
+      <p>Projedeki kritik bir kişiye otobüs çarparsa (veya işten ayrılırsa) projenin batma riskidir. Dokümantasyon bu
+        riski azaltır.</p>
+    </details>
+    <details>
+      <summary>Confluence nedir?</summary>
+      <p>Atlassian firmasının (Jira'nın sahibi) kurumsal wiki/dokümantasyon yazılımıdır.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-markdown.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>

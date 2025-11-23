@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dosya Transferi ve Protokoller - Zero to Pro</title>
+  <meta name="description" content="FTP, SFTP, FTPS farkları, SSH anahtarları ve güvenli dosya transferi." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/index.css" />
+  <link rel="stylesheet" href="https://unpkg.com/prismjs/themes/prism-tomorrow.css" />
+</head>
+
+<body>
+  <nav class="nav">
+    <a class="brand" href="../index.html">← KodKariyer</a>
+  </nav>
+  <main class="page">
+    <h1>Dosya Transferi ve Protokoller</h1>
+    <p class="intro">
+      Bir dosyayı A noktasından B noktasına taşımak basit görünür, ta ki dosya 100 GB olana veya içinde kredi kartı
+      bilgileri olana kadar. İşte o zaman FTP yetmez, devreye güvenli protokoller girer.
+    </p>
+
+    <div class="roadmap">
+      <h3>🚀 Zero to Pro Yol Haritası</h3>
+      <ul>
+        <li><strong>Zero:</strong> FileZilla ile FTP sunucusuna bağlanıp dosya atabilir.</li>
+        <li><strong>Mid:</strong> SFTP ve FTPS farkını bilir, SSH anahtarı (Key) oluşturur.</li>
+        <li><strong>Pro:</strong> MFT (Managed File Transfer) çözümleri kullanır, transferleri otomatize eder, PGP
+          şifreleme yapar.</li>
+      </ul>
+    </div>
+
+    <h2>1. Temel Kavramlar (The "What")</h2>
+
+    <h3>Protokoller Savaşı</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Protokol</th>
+            <th>Port</th>
+            <th>Güvenlik</th>
+            <th>Açıklama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>FTP</td>
+            <td>21</td>
+            <td>Yok (Plain Text)</td>
+            <td>Şifreniz ağda açık gider. Asla kullanmayın.</td>
+          </tr>
+          <tr>
+            <td>SFTP</td>
+            <td>22</td>
+            <td>Yüksek (SSH)</td>
+            <td>Linux dünyasının standardıdır. Tek port kullanır, firewall dostudur.</td>
+          </tr>
+          <tr>
+            <td>FTPS</td>
+            <td>990 / 21</td>
+            <td>Yüksek (SSL/TLS)</td>
+            <td>FTP'nin sertifikalı halidir. Çoklu port gerektirir, firewall ayarı zordur.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>💻 SFTP Connection String Validator</h2>
+    <div class="simulator-container"
+      style="background: #1e1e1e; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #333;">
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Host:</label>
+        <input id="ftpHost" type="text" placeholder="ftp.example.com"
+          style="width: 100%; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Port:</label>
+        <input id="ftpPort" type="number" value="22"
+          style="width: 100%; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Username:</label>
+        <input id="ftpUser" type="text" placeholder="user"
+          style="width: 100%; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label style="color: #aaa; display: block; margin-bottom: 8px;">Protocol:</label>
+        <select id="ftpProtocol"
+          style="width: 100%; padding: 8px; background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;">
+          <option value="sftp">SFTP (Port 22)</option>
+          <option value="ftps">FTPS (Port 990)</option>
+          <option value="ftp">FTP (Port 21) ⚠️ Unsafe</option>
+        </select>
+      </div>
+      <button onclick="validateFTP()"
+        style="background: #0e639c; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px; font-weight: 600; width: 100%;">
+        🔍 Validate & Generate Connection String
+      </button>
+      <div id="ftpResult"
+        style="margin-top: 15px; padding: 15px; background: #252526; border-radius: 4px; font-size: 13px; line-height: 1.6; color: #d4d4d4;">
+      </div>
+    </div>
+
+    <script>
+      function validateFTP() {
+        const host = document.getElementById('ftpHost').value.trim();
+        const port = document.getElementById('ftpPort').value;
+        const user = document.getElementById('ftpUser').value.trim();
+        const protocol = document.getElementById('ftpProtocol').value;
+        const result = document.getElementById('ftpResult');
+
+        if (!host || !user) {
+          result.innerHTML = '<span style="color: #f48771;">❌ Host ve Username gerekli!</span>';
+          return;
+        }
+
+        let connString, command, security;
+
+        if (protocol === 'sftp') {
+          connString = `sftp://${user}@${host}:${port}`;
+          command = `sftp -P ${port} ${user}@${host}`;
+          security = '<span style="color: #4ec9b0;">🔒 Güvenli (SSH)</span>';
+        } else if (protocol === 'ftps') {
+          connString = `ftps://${user}@${host}:${port}`;
+          command = `(FileZilla veya WinSCP kullanın - FTPS seçin)`;
+          security = '<span style="color: #4ec9b0;">🔒 Güvenli (SSL/TLS)</span>';
+        } else {
+          connString = `ftp://${user}@${host}:${port}`;
+          command = `ftp ${host} ${port}`;
+          security = '<span style="color: #f48771;">⚠️ GÜVENSİZ! Şifre plain text!</span>';
+        }
+
+        result.innerHTML = `
+<strong>Connection String:</strong><br>
+<code style="background: #1e1e1e; padding: 5px; border-radius: 3px; display: block; margin: 10px 0;">${connString}</code>
+<strong>Command Line:</strong><br>
+<code style="background: #1e1e1e; padding: 5px; border-radius: 3px; display: block; margin: 10px 0;">${command}</code>
+<strong>Security:</strong> ${security}<br>
+<strong>Recommended Port:</strong> ${protocol === 'sftp' ? '22' : protocol === 'ftps' ? '990' : '21'}
+        `;
+      }
+    </script>
+
+    <h2>2. Teknik Derinlemesine Bakış (The "How")</h2>
+
+    <h3>SSH Anahtarları (SSH Keys)</h3>
+    <p>Şifre yazmaktan sıkıldınız mı? Veya scriptlerin şifresiz girmesini mi istiyorsunuz?</p>
+    <ul>
+      <li><strong>Private Key (Özel Anahtar):</strong> Sizin bilgisayarınızda kalır. Kimseye vermeyin. (Anahtar)</li>
+      <li><strong>Public Key (Genel Anahtar):</strong> Sunucuya yüklenir. (Kilit)</li>
+    </ul>
+    <p>Anahtar kilide uyarsa, şifre sormadan içeri girersiniz.</p>
+
+    <h3>MFT (Managed File Transfer)</h3>
+    <p>Kurumsal dosya transferidir. "Dosya gitti mi?", "Yarıda mı kaldı?", "Kim indirdi?" sorularının cevabını verir.
+      Hata olursa otomatik tekrar dener (Retry).</p>
+
+    <h2>3. Gerçek Hayat Senaryoları</h2>
+
+    <div class="scenario">
+      <h3>Senaryo 1: "Bağlantı Zaman Aşımına Uğradı (Timeout)"</h3>
+      <p><strong>Durum:</strong> SFTP sunucusuna bağlanmaya çalışıyorsunuz ama cevap yok.</p>
+      <p><strong>Analiz:</strong> Karşı tarafın Firewall'u IP adresinizi engelliyor olabilir (IP Whitelist). Veya Port
+        22 kapalıdır.</p>
+      <p><strong>Çözüm:</strong> <code>telnet sunucu.com 22</code> komutuyla portu test edin.</p>
+    </div>
+
+    <div class="scenario">
+      <h3>Senaryo 2: "Dosya Bozuk İndi"</h3>
+      <p><strong>Durum:</strong> Transfer bitti ama dosya açılmıyor.</p>
+      <p><strong>Analiz:</strong> Transfer modu yanlış olabilir. Metin dosyaları için ASCII, Resim/Zip/Exe için BINARY
+        mod kullanılmalıdır. SFTP bunu otomatik yapar ama FTP yapmayabilir.</p>
+      <p><strong>Çözüm:</strong> Dosya bütünlüğünü doğrulamak için Hash (MD5/SHA256) kontrolü yapın.</p>
+    </div>
+
+    <h2>4. Sorun Giderme Rehberi (Troubleshooting)</h2>
+    <ol>
+      <li><strong>Permission Denied:</strong> Kullanıcının o klasöre yazma yetkisi yok. Linux'ta <code>ls -l</code> ile
+        izinlere bakın.</li>
+      <li><strong>Host Key Verification Failed:</strong> Sunucunun parmak izi değişmiş (Sunucu yeniden kurulmuş
+        olabilir). <code>known_hosts</code> dosyasından eski kaydı silin.</li>
+      <li><strong>Active vs Passive Mode (FTP):</strong> Bağlanıyor ama klasör listesi gelmiyorsa mod değiştirin.
+        Genelde Passive mod firewall dostudur.</li>
+    </ol>
+
+    <h2>💡 Uzman İpuçları (Pro Tips)</h2>
+    <div class="pro-tips">
+      <p><strong>Pro-Tip 1:</strong> WinSCP veya FileZilla güzeldir ama otomasyon için komut satırı araçlarını (sftp,
+        scp, rsync) öğrenin.</p>
+      <p><strong>Pro-Tip 2:</strong> Büyük dosyaları transfer ederken sıkıştırın (Zip/Gzip). Hem zamandan hem bant
+        genişliğinden tasarruf edersiniz.</p>
+      <p><strong>Pro-Tip 3:</strong> Hassas verileri transfer etmeden önce PGP ile şifreleyin. Transfer güvenli olsa
+        bile, dosya sunucuda şifreli dursun.</p>
+    </div>
+
+    <h2>Egzersizler</h2>
+    <ol>
+      <li><code>ssh-keygen</code> komutuyla kendi SSH anahtar çiftinizi oluşturun.</li>
+      <li>Komut satırından (CMD veya Terminal) bir SFTP sunucusuna bağlanmayı deneyin (<code>sftp user@host</code>).
+      </li>
+      <li>Bir dosyanın MD5 özetini (Checksum) alın ve transfer sonrası karşılaştırın.</li>
+    </ol>
+
+    <h2>Mülakat Soruları</h2>
+    <details>
+      <summary>SFTP ve FTPS arasındaki fark nedir?</summary>
+      <p>SFTP, SSH protokolü üzerinden çalışır (Tek port, 22). FTPS, FTP'nin SSL ile şifrelenmiş halidir (Çift kanal,
+        çok port).</p>
+    </details>
+    <details>
+      <summary>Port 21 ve 22 ne işe yarar?</summary>
+      <p>21 FTP (Güvensiz), 22 SSH/SFTP (Güvenli) portudur.</p>
+    </details>
+    <details>
+      <summary>Asimetrik Şifreleme nedir?</summary>
+      <p>İki anahtarın (Public/Private) kullanıldığı şifrelemedir. Biriyle şifrelenen sadece diğeriyle açılabilir.</p>
+    </details>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>if (window.mermaid) { mermaid.initialize({ startOnLoad: true, theme: 'dark' }); }</script>
+  <script src="https://unpkg.com/prismjs/prism.js"></script>
+  <script src="https://unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="../scripts/main.js"></script>
+</body>
+
+</html>
